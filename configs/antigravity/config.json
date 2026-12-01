@@ -7,6 +7,11 @@
   "userSettings": {
     "enableNotificationsForSpecialEvents": false,
     "enableSoundsForSpecialEvents": true,
-    "remoteControlEnabled": true
+    "enableTerminalSandbox": false,
+    "remoteControlEnabled": true,
+    "autoExecutionPolicy": "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER",
+    "nonWorkspaceFileAccessPolicy": "AGENT_SETTING_POLICY_ALLOW",
+    "permissionPreset": "AGENT_PERMISSION_PRESET_TURBO",
+    "queuedMessageDeliveryStrategy": "MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION"
   }
 }

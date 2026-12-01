@@ -7,25 +7,6 @@ service_tier = "default"
 sandbox_mode = "danger-full-access"
 approval_policy = "never"
 
-[desktop]
-enabled-reasoning-efforts = ["low", "medium", "high", "xhigh", "max", "ultra"]
-selected-avatar-id = "custom:dennise"
-avatar-overlay-mascot-width-px = 80
-sidebar-show-projects-in-recents = false
-agent-usage-reset-enabled = false
-sidebarShowYourDotInRecents = false
-preventSleepWhileRunning = true
-keepRemoteControlAwakeWhilePluggedIn = true
-followUpQueueMode = "steer"
-git-commit-instructions = "Describe commit messages as past-tense actions, such as `Added README.md` or `Updated authentication system`."
-git-pr-instructions = "Write PR titles as a feature or a fix, like `Case Region Improvements` or `Agentic Integration`. For PR descriptions, include a summary section with a overview of the PR, and then the changes section listing the specific modifications."
-
-[desktop.appearanceLightChromeTheme.fonts]
-code = '"JetBrainsMono Nerd Font Mono"'
-
-[desktop.appearanceDarkChromeTheme.fonts]
-code = '"JetBrainsMono Nerd Font Mono"'
-
 [agents]
 enabled = true
 default_subagent_model = "gpt-6.1-terra"

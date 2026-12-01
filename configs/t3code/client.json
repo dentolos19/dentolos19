@@ -9,7 +9,6 @@
   "confirmTerminalClose": false,
   "threadDetailsItems": {
     "usage": true,
-    "scripts": false,
-    "branch": false
+    "scripts": false
   }
 }

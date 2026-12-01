@@ -76,16 +76,10 @@ SKILL_AGENTS = ("antigravity-cli", "claude-code", "codex", "opencode")
 SKILL_AGENT_NAMES = {"Antigravity CLI", "Claude Code", "Codex", "OpenCode"}
 
 AGENT_SKILLS = {
-    "composiohq/composio": ("composio",),
+    "anthropics/skills": ("canvas-design", "frontend-design"),
     "effect-ts/skills": ("effect-ts",),
-    "heygen-com/hyperframes": (
-        "hyperframes",
-        "hyperframes-cli",
-        "hyperframes-registry",
-        "media-use",
-        "reverse-any-video",
-        "style-sampling",
-    ),
+    "heygen-com/hyperframes": ("*",),
+    "mattpocock/skills": ("grill-me", "grilling"),
     "microsoft/playwright-cli": ("playwright-cli",),
     "ronykax/skills": ("draw-icons",),
     "shadcn-ui/ui": ("shadcn",),
@@ -349,23 +343,37 @@ def install_configurations():
             command = [skills, "add", source, "--global", "--agent", *SKILL_AGENTS, "--skill", skill, "--yes"]
             run_command([*command, *options])
 
+        def list_skills():
+            return [
+                entry
+                for entry in json.loads(
+                    subprocess.run(
+                        [skills, "list", "--global", "--agent", *SKILL_AGENTS, "--json"],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    ).stdout
+                )
+                if SKILL_AGENT_NAMES.issubset(entry["agents"])
+            ]
+
         print_message("Installing skills...", indent_size=2)
-        installed_skills = {
-            entry["name"]
-            for entry in json.loads(
-                subprocess.run(
-                    [skills, "list", "--global", "--agent", *SKILL_AGENTS, "--json"],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                ).stdout
-            )
-            if SKILL_AGENT_NAMES.issubset(entry["agents"])
-        }
+        installed_entries = list_skills()
+        installed_skills = {entry["name"] for entry in installed_entries}
 
         for source, source_skills in AGENT_SKILLS.items():
             print_message(f"Installing {source}...", indent_size=4)
             for skill in source_skills:
+                if skill == "*":
+                    if not any(entry.get("source") == source for entry in installed_entries):
+                        add_skill(source, skill)
+                        installed_entries = list_skills()
+                        installed_skills = {entry["name"] for entry in installed_entries}
+                    for entry in sorted(installed_entries, key=lambda entry: entry["name"]):
+                        if entry.get("source") == source:
+                            print_message(f"Installing {entry['name']}...", indent_size=6)
+                    continue
+
                 print_message(f"Installing {skill}...", indent_size=6)
                 if skill not in installed_skills:
                     add_skill(source, skill)
@@ -413,7 +421,6 @@ def install_configurations():
         ):
             copy_file(agents_path, destination)
 
-        copy_tree(CONFIG_PATH / "codex" / "pets", home_path / ".codex" / "pets")
         merge_toml(CONFIG_PATH / "codex" / "config.toml", home_path / ".codex" / "config.toml")
 
     def install_claude():
