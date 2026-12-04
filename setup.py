@@ -23,9 +23,6 @@ CONFIG_PATH = SCRIPT_PATH / "configs"
 ENVIRONMENT_ID = "s4tychpwlg53m7bozmbqs3cvz4"
 WORK_HOSTNAME = "dc-sanjua-v6yvf"
 
-HOMEBREW_INSTALL = "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
-CUA_INSTALL = "https://cua.ai/driver/install.sh"
-
 RESET_COLOR = "\033[0m"
 HEADING_COLOR = "\033[1;36m"
 ACTION_COLOR = "\033[94m"
@@ -66,6 +63,9 @@ BREW_PACKAGES = (
     "starship",
     "uv",
 )
+
+HOMEBREW_INSTALL = "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
+CUA_INSTALL = "https://cua.ai/driver/install.sh"
 
 BREW_PATHS = {
     "Linux": (Path("/home/linuxbrew/.linuxbrew/bin/brew"),),
@@ -518,7 +518,7 @@ async def load_environment():
 
     client = await Client.authenticate(
         auth=token if token else DesktopAuth(account_name=account_name),
-        integration_name="dentolos19 setup",
+        integration_name="Setup",
         integration_version="1.0.0",
     )
     response = await client.environments.get_variables(os.environ.get("ENVIRONMENT_ID", ENVIRONMENT_ID))
