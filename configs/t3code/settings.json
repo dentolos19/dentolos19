@@ -1,8 +1,30 @@
 {
   "addProjectBaseDirectory": "~/Projects",
   "idleCompaction": "onReturn",
+  "autoResumeLimitedThreads": true,
   "promptSuggestionsEnabled": true,
-  "defaultAutoPull": true,
+  "defaultProjectScripts": [
+    {
+      "id": "setup",
+      "name": "Setup",
+      "command": "just setup",
+      "icon": "configure",
+      "runOnWorktreeCreate": false
+    },
+    {
+      "id": "start",
+      "name": "Start",
+      "command": "just start",
+      "icon": "play",
+      "runOnWorktreeCreate": false,
+      "previewUrl": "http://localhost:3000",
+      "autoOpenPreview": true
+    }
+  ],
+  "storageCleanup": {
+    "browserArtifactsAfterDays": 7,
+    "logsAfterDays": 7
+  },
   "sidebarAutoSettleAfterDays": null,
   "sidebarAutoSettleKeepPullRequests": true,
   "sidebarAutoSettleOnMerge": false,
@@ -45,39 +67,33 @@
     },
     {
       "provider": "codex",
-      "model": "gpt-6.2-sol"
-    },
-    {
-      "provider": "opencode",
-      "model": "opencode/big-pickle"
-    },
-    {
-      "provider": "opencode",
-      "model": "opencode/beam-free"
-    },
-    {
-      "provider": "opencode",
-      "model": "opencode/iceman-free"
+      "model": "gpt-6.3-astra"
     }
   ],
   "providerInstances": {
     "claudeAgent": {
       "driver": "claudeAgent",
-      "enabled": true
+      "displayName": "Claude",
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "antigravity": {
       "driver": "antigravity",
       "displayName": "Antigravity",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "codex": {
       "driver": "codex",
-      "enabled": true
+      "displayName": "Codex",
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "opencode": {
       "driver": "opencode",
       "displayName": "OpenCode",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     }
   }
 }

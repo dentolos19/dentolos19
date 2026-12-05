@@ -7,6 +7,24 @@ service_tier = "default"
 sandbox_mode = "danger-full-access"
 approval_policy = "never"
 
+[desktop]
+enabled-reasoning-efforts = ["low", "medium", "high", "xhigh", "max", "ultra"]
+avatar-overlay-mascot-width-px = 80
+sidebar-show-projects-in-recents = false
+agent-usage-reset-enabled = false
+sidebarShowYourDotInRecents = false
+preventSleepWhileRunning = true
+keepRemoteControlAwakeWhilePluggedIn = true
+followUpQueueMode = "steer"
+git-commit-instructions = "Describe commit messages as past-tense actions, such as `Added README.md` or `Updated authentication system`."
+git-pr-instructions = "Write PR titles as a feature or a fix, like `Case Region Improvements` or `Agentic Integration`. For PR descriptions, include a summary section with a overview of the PR, and then the changes section listing the specific modifications."
+
+[desktop.appearanceLightChromeTheme.fonts]
+code = '"JetBrainsMono Nerd Font Mono"'
+
+[desktop.appearanceDarkChromeTheme.fonts]
+code = '"JetBrainsMono Nerd Font Mono"'
+
 [agents]
 enabled = true
 default_subagent_model = "gpt-6.1-terra"
@@ -30,24 +48,25 @@ default_wait_timeout_ms = 1800000
 min_wait_timeout_ms = 600000
 max_wait_timeout_ms = 3600000
 
-[mcp_servers.composio]
-enabled = true
-url = "https://connect.composio.dev/mcp"
-http_headers = { "x-consumer-api-key" = "{env:COMPOSIO_API_KEY}" }
-
 [mcp_servers.denizen]
 enabled = true
 url = "https://dennise.me/mcp"
 http_headers = { "x-api-key" = "{env:DENIZEN_API_KEY}" }
 
-[mcp_servers."1password"]
+[mcp_servers.composio]
 enabled = true
-command = "1password-mcp"
+url = "https://connect.composio.dev/mcp"
+http_headers = { "x-consumer-api-key" = "{env:COMPOSIO_API_KEY}" }
 
-[mcp_servers.gitkraken]
+[mcp_servers.context7]
 enabled = true
-command = "gk"
-args = ["mcp"]
+url = "https://mcp.context7.com/mcp"
+http_headers = { "Authorization" = "Bearer {env:CONTEXT7_API_KEY}" }
+
+[mcp_servers.context7-admin]
+enabled = true
+url = "https://admin.mcp.context7.com/mcp"
+http_headers = { "Authorization" = "Bearer {env:CONTEXT7_API_KEY}" }
 
 [mcp_servers.cua]
 enabled = true
@@ -64,9 +83,29 @@ args = [
   "chrome",
   "--user-data-dir",
   "{env:HOME}/.playwright/chrome",
+  "--headless",
 ]
+
+[mcp_servers."1password"]
+enabled = true
+command = "1password-mcp"
+
+[mcp_servers.gitkraken]
+enabled = true
+command = "gk"
+args = ["mcp"]
 
 [mcp_servers.blender]
 enabled = true
 command = "uvx"
 args = ["mcp-for-blender"]
+
+[mcp_servers.colab]
+enabled = true
+command = "uvx"
+args = ["git+https://github.com/googlecolab/colab-mcp"]
+
+[mcp_servers.devtools]
+enabled = true
+command = "bunx"
+args = ["--bun", "chrome-devtools-mcp@latest", "--headless"]

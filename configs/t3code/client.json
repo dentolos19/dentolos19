@@ -8,7 +8,6 @@
   "boringSidebarEnabled": true,
   "confirmTerminalClose": false,
   "threadDetailsItems": {
-    "usage": true,
-    "scripts": false
+    "usage": true
   }
 }

@@ -12,4 +12,4 @@ Before delivering substantial work, review it until it meets the request.
 - **Revise**: Fix critical and correctness issues first, then clarity. Skip cosmetic changes that add no value.
 - **Stop**: When no critical issues remain and accuracy, completeness, and clarity would each rate at least 9/10, or after three review cycles.
 
-Deliver the best validated result. Briefly disclose significant limitations or anything that could not be verified. Keep the review private; share only the result and a short quality summary when useful.
+Deliver the best validated result. Keep the review private; share only the result and a short quality summary when useful.
