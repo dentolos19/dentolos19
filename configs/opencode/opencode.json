@@ -72,13 +72,6 @@
   },
   "mcp": {
     "servers": {
-      "composio": {
-        "type": "remote",
-        "url": "https://connect.composio.dev/mcp",
-        "headers": {
-          "x-consumer-api-key": "{env:COMPOSIO_API_KEY}"
-        }
-      },
       "denizen": {
         "type": "remote",
         "url": "https://dennise.me/mcp",
@@ -86,13 +79,26 @@
           "x-api-key": "{env:DENIZEN_API_KEY}"
         }
       },
-      "1password": {
-        "type": "local",
-        "command": ["1password-mcp"]
+      "composio": {
+        "type": "remote",
+        "url": "https://connect.composio.dev/mcp",
+        "headers": {
+          "x-consumer-api-key": "{env:COMPOSIO_API_KEY}"
+        }
       },
-      "gitkraken": {
-        "type": "local",
-        "command": ["gk", "mcp"]
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {
+          "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
+        }
+      },
+      "context7-admin": {
+        "type": "remote",
+        "url": "https://admin.mcp.context7.com/mcp",
+        "headers": {
+          "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
+        }
       },
       "cua": {
         "type": "local",
@@ -110,9 +116,25 @@
           "{env:HOME}/.playwright/chrome"
         ]
       },
+      "1password": {
+        "type": "local",
+        "command": ["1password-mcp"]
+      },
+      "gitkraken": {
+        "type": "local",
+        "command": ["gk", "mcp"]
+      },
       "blender": {
         "type": "local",
         "command": ["uvx", "mcp-for-blender"]
+      },
+      "colab": {
+        "type": "local",
+        "command": ["uvx", "git+https://github.com/googlecolab/colab-mcp"]
+      },
+      "devtools": {
+        "type": "local",
+        "command": ["bunx", "--bun", "chrome-devtools-mcp@latest"]
       }
     }
   }

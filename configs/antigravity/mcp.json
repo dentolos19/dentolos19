@@ -1,16 +1,32 @@
 {
   "mcpServers": {
+    "denizen": {
+      "serverUrl": "https://dennise.me/mcp",
+      "headers": {
+        "x-api-key": "{env:DENIZEN_API_KEY}"
+      }
+    },
     "composio": {
       "serverUrl": "https://connect.composio.dev/mcp",
       "headers": {
         "x-consumer-api-key": "{env:COMPOSIO_API_KEY}"
       }
     },
-    "denizen": {
-      "serverUrl": "https://dennise.me/mcp",
+    "context7": {
+      "serverUrl": "https://mcp.context7.com/mcp",
       "headers": {
-        "x-api-key": "{env:DENIZEN_API_KEY}"
+        "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
       }
+    },
+    "context7-admin": {
+      "serverUrl": "https://admin.mcp.context7.com/mcp",
+      "headers": {
+        "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
+      }
+    },
+    "playwright": {
+      "command": "bunx",
+      "args": ["--bun", "@playwright/mcp", "--browser", "chrome", "--user-data-dir", "{env:HOME}/.playwright/chrome"]
     },
     "1password": {
       "command": "1password-mcp",
@@ -20,13 +36,17 @@
       "command": "gk",
       "args": ["mcp"]
     },
-    "playwright": {
-      "command": "bunx",
-      "args": ["--bun", "@playwright/mcp", "--browser", "chrome", "--user-data-dir", "{env:HOME}/.playwright/chrome"]
-    },
     "blender": {
       "command": "uvx",
       "args": ["mcp-for-blender"]
+    },
+    "colab": {
+      "command": "uvx",
+      "args": ["git+https://github.com/googlecolab/colab-mcp"]
+    },
+    "devtools": {
+      "command": "bunx",
+      "args": ["--bun", "chrome-devtools-mcp@latest"]
     }
   }
 }

@@ -1,12 +1,5 @@
 {
   "mcpServers": {
-    "composio": {
-      "type": "http",
-      "url": "https://connect.composio.dev/mcp",
-      "headers": {
-        "x-consumer-api-key": "{env:COMPOSIO_API_KEY}"
-      }
-    },
     "denizen": {
       "type": "http",
       "url": "https://dennise.me/mcp",
@@ -14,15 +7,26 @@
         "x-api-key": "{env:DENIZEN_API_KEY}"
       }
     },
-    "1password": {
-      "type": "stdio",
-      "command": "1password-mcp",
-      "args": []
+    "composio": {
+      "type": "http",
+      "url": "https://connect.composio.dev/mcp",
+      "headers": {
+        "x-consumer-api-key": "{env:COMPOSIO_API_KEY}"
+      }
     },
-    "gitkraken": {
-      "type": "stdio",
-      "command": "gk",
-      "args": ["mcp"]
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
+      }
+    },
+    "context7-admin": {
+      "type": "http",
+      "url": "https://admin.mcp.context7.com/mcp",
+      "headers": {
+        "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
+      }
     },
     "cua": {
       "type": "stdio",
@@ -34,10 +38,30 @@
       "command": "bunx",
       "args": ["--bun", "@playwright/mcp", "--browser", "chrome", "--user-data-dir", "{env:HOME}/.playwright/chrome"]
     },
+    "1password": {
+      "type": "stdio",
+      "command": "1password-mcp",
+      "args": []
+    },
+    "gitkraken": {
+      "type": "stdio",
+      "command": "gk",
+      "args": ["mcp"]
+    },
     "blender": {
       "type": "stdio",
       "command": "uvx",
       "args": ["mcp-for-blender"]
+    },
+    "colab": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["git+https://github.com/googlecolab/colab-mcp"]
+    },
+    "devtools": {
+      "type": "stdio",
+      "command": "bunx",
+      "args": ["--bun", "chrome-devtools-mcp@latest"]
     }
   }
 }

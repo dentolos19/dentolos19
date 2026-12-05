@@ -65,6 +65,7 @@ BREW_PACKAGES = (
 )
 
 HOMEBREW_INSTALL = "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
+COMPOSIO_INSTALL = "https://composio.dev/install"
 CUA_INSTALL = "https://cua.ai/driver/install.sh"
 
 BREW_PATHS = {
@@ -77,8 +78,10 @@ SKILL_AGENT_NAMES = {"Antigravity CLI", "Claude Code", "Codex", "OpenCode"}
 
 AGENT_SKILLS = {
     "anthropics/skills": ("canvas-design", "frontend-design"),
+    "composiohq/composio": ("composio",),
     "effect-ts/skills": ("effect-ts",),
     "heygen-com/hyperframes": ("*",),
+    "https://github.com/trycua/cua/tree/main/libs/cua-driver/rust/Skills": ("cua-driver",),
     "mattpocock/skills": ("grill-me", "grilling"),
     "microsoft/playwright-cli": ("playwright-cli",),
     "ronykax/skills": ("draw-icons",),
@@ -292,19 +295,30 @@ def install_packages():
         if bun_bin.is_dir():
             os.environ["PATH"] = f"{bun_bin}{os.pathsep}{os.environ.get('PATH', '')}"
 
+    def install_composio():
+        print_message("Installing Composio CLI...", indent_size=2)
+
+        local_bin = Path.home() / ".local" / "bin"
+        if str(local_bin) not in os.environ.get("PATH", "").split(os.pathsep):
+            os.environ["PATH"] = f"{local_bin}{os.pathsep}{os.environ.get('PATH', '')}"
+        if not shutil.which("composio"):
+            run_script(
+                COMPOSIO_INSTALL,
+                env={"COMPOSIO_INSTALL_SHELL": "none", "COMPOSIO_INSTALL_PLUGINS": "0"},
+            )
+
     def install_cua():
         print_message("Installing Cua Driver...", indent_size=2)
 
         local_bin = Path.home() / ".local" / "bin"
-        os.environ["PATH"] = f"{local_bin}{os.pathsep}{os.environ.get('PATH', '')}"
-        if not shutil.which("cua-driver"):
-            run_script(
-                CUA_INSTALL,
-                env={"CUA_DRIVER_NO_MODIFY_PATH": "1", "CUA_DRIVER_NO_CONNECT": "1", "CUA_DRIVER_NO_TEST": "1"},
-            )
+        if str(local_bin) not in os.environ.get("PATH", "").split(os.pathsep):
+            os.environ["PATH"] = f"{local_bin}{os.pathsep}{os.environ.get('PATH', '')}"
 
-        # The skill pack is bundled with the driver and linked into the detected agents.
-        run_command(["cua-driver", "skills", "install"])
+        env = {"CUA_DRIVER_NO_MODIFY_PATH": "1", "CUA_DRIVER_NO_CONNECT": "1", "CUA_DRIVER_NO_TEST": "1"}
+        if shutil.which("cua-driver"):
+            run_command(["cua-driver", "update", "--apply"], env={**os.environ, **env})
+        else:
+            run_script(CUA_INSTALL, env=env)
 
     def install_blender():
         print_message("Installing MCP for Blender addon...", indent_size=2)
@@ -324,6 +338,7 @@ def install_packages():
 
     install_brew()
     install_bun()
+    install_composio()
     install_cua()
     install_blender()
 
@@ -507,6 +522,31 @@ def install_configurations():
     print_message("Configurations installed successfully!", indent_size=2, color=SUCCESS_COLOR)
 
 
+def update_tools():
+    def update_brew():
+        print_message("Updating Homebrew packages...", indent_size=2)
+
+        brew = get_homebrew()
+        run_command([brew, "update"])
+        run_command([brew, "upgrade"])
+
+    def update_bun():
+        print_message("Updating Bun packages...", indent_size=2)
+
+        bun = shutil.which("bun")
+        if not bun:
+            raise OSError("Bun is not available after Homebrew installation.")
+
+        run_command([bun, "update", "--global", "--latest"])
+
+    print_message("Updating tools...")
+
+    update_brew()
+    update_bun()
+
+    print_message("Tools updated successfully!", indent_size=2, color=SUCCESS_COLOR)
+
+
 ### Main ###
 
 
@@ -538,6 +578,7 @@ async def main():
         await load_environment()
         install_packages()
         install_configurations()
+        update_tools()
     except Exception as error:
         print_message(f"Setup failed: {error}", stream=sys.stderr, color=ERROR_COLOR)
         return 1

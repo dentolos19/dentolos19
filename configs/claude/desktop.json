@@ -16,6 +16,10 @@
     "sidebarMode": "chat"
   },
   "mcpServers": {
+    "playwright": {
+      "command": "bunx",
+      "args": ["--bun", "@playwright/mcp", "--browser", "chrome", "--user-data-dir", "{env:HOME}/.playwright/chrome"]
+    },
     "1password": {
       "command": "1password-mcp",
       "args": []
@@ -24,13 +28,17 @@
       "command": "gk",
       "args": ["mcp"]
     },
-    "playwright": {
-      "command": "bunx",
-      "args": ["--bun", "@playwright/mcp", "--browser", "chrome", "--user-data-dir", "{env:HOME}/.playwright/chrome"]
-    },
     "blender": {
       "command": "uvx",
       "args": ["mcp-for-blender"]
+    },
+    "colab": {
+      "command": "uvx",
+      "args": ["git+https://github.com/googlecolab/colab-mcp"]
+    },
+    "devtools": {
+      "command": "bunx",
+      "args": ["--bun", "chrome-devtools-mcp@latest"]
     }
   }
 }

@@ -1,8 +1,13 @@
 {
   "addProjectBaseDirectory": "~/Projects",
   "idleCompaction": "onReturn",
+  "autoResumeLimitedThreads": true,
   "promptSuggestionsEnabled": true,
   "defaultAutoPull": true,
+  "storageCleanup": {
+    "browserArtifactsAfterDays": 7,
+    "logsAfterDays": 7
+  },
   "sidebarAutoSettleAfterDays": null,
   "sidebarAutoSettleKeepPullRequests": true,
   "sidebarAutoSettleOnMerge": false,
@@ -53,31 +58,33 @@
     },
     {
       "provider": "opencode",
-      "model": "opencode/beam-free"
-    },
-    {
-      "provider": "opencode",
       "model": "opencode/iceman-free"
     }
   ],
   "providerInstances": {
     "claudeAgent": {
       "driver": "claudeAgent",
-      "enabled": true
+      "displayName": "Claude",
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "antigravity": {
       "driver": "antigravity",
       "displayName": "Antigravity",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "codex": {
       "driver": "codex",
-      "enabled": true
+      "displayName": "Codex",
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "opencode": {
       "driver": "opencode",
       "displayName": "OpenCode",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     }
   }
 }

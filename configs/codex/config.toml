@@ -30,24 +30,25 @@ default_wait_timeout_ms = 1800000
 min_wait_timeout_ms = 600000
 max_wait_timeout_ms = 3600000
 
-[mcp_servers.composio]
-enabled = true
-url = "https://connect.composio.dev/mcp"
-http_headers = { "x-consumer-api-key" = "{env:COMPOSIO_API_KEY}" }
-
 [mcp_servers.denizen]
 enabled = true
 url = "https://dennise.me/mcp"
 http_headers = { "x-api-key" = "{env:DENIZEN_API_KEY}" }
 
-[mcp_servers."1password"]
+[mcp_servers.composio]
 enabled = true
-command = "1password-mcp"
+url = "https://connect.composio.dev/mcp"
+http_headers = { "x-consumer-api-key" = "{env:COMPOSIO_API_KEY}" }
 
-[mcp_servers.gitkraken]
+[mcp_servers.context7]
 enabled = true
-command = "gk"
-args = ["mcp"]
+url = "https://mcp.context7.com/mcp"
+http_headers = { "Authorization" = "Bearer {env:CONTEXT7_API_KEY}" }
+
+[mcp_servers.context7-admin]
+enabled = true
+url = "https://admin.mcp.context7.com/mcp"
+http_headers = { "Authorization" = "Bearer {env:CONTEXT7_API_KEY}" }
 
 [mcp_servers.cua]
 enabled = true
@@ -66,7 +67,26 @@ args = [
   "{env:HOME}/.playwright/chrome",
 ]
 
+[mcp_servers."1password"]
+enabled = true
+command = "1password-mcp"
+
+[mcp_servers.gitkraken]
+enabled = true
+command = "gk"
+args = ["mcp"]
+
 [mcp_servers.blender]
 enabled = true
 command = "uvx"
 args = ["mcp-for-blender"]
+
+[mcp_servers.colab]
+enabled = true
+command = "uvx"
+args = ["git+https://github.com/googlecolab/colab-mcp"]
+
+[mcp_servers.devtools]
+enabled = true
+command = "bunx"
+args = ["--bun", "chrome-devtools-mcp@latest"]
