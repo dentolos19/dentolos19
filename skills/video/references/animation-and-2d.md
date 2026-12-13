@@ -21,14 +21,14 @@ Never dump a complete architecture diagram, flowchart, or chart onto screen at o
 
 Drive every property from `t` (no CSS `@keyframes` or `transition` during rendered capture):
 
-| Visual Goal | Deterministic Mechanism | Timing And Easing |
-| --- | --- | --- |
-| **Node Appear** | `scale(0.8 -> 1)` + `opacity(0 -> 1)`, centered `transform-origin` | `0.35`–`0.45s`, slight back overshoot or `easeOutExpo` |
-| **Edge Connect** | `pathLength="1"` with `stroke-dashoffset` from `1 -> 0` | `0.4`–`0.7s`, `easeInOutCubic` |
-| **Data Packet Flow** | Deterministic `(t * speed) % 1` along SVG path (`getPointAtLength`) or marching `stroke-dashoffset` | Linear speed matched to beat |
-| **Bar Chart Grow** | `scaleY(0 -> 1)` anchored at baseline (`transform-origin: bottom`) | `0.5`–`0.7s`, `easeOutExpo`, `0.06`–`0.10s` stagger |
-| **Line Chart Draw** | Path `stroke-dashoffset` from `totalLength -> 0` | `0.8`–`1.2s`, `easeInOutCubic` |
-| **Number Count-Up** | Eased interpolation + `Intl.NumberFormat` + `tabular-nums` | `0.6`–`1.2s`, `easeOutCubic`; always land on exact target |
+| Visual Goal          | Deterministic Mechanism                                                                             | Timing And Easing                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| **Node Appear**      | `scale(0.8 -> 1)` + `opacity(0 -> 1)`, centered `transform-origin`                                  | `0.35`–`0.45s`, slight back overshoot or `easeOutExpo`    |
+| **Edge Connect**     | `pathLength="1"` with `stroke-dashoffset` from `1 -> 0`                                             | `0.4`–`0.7s`, `easeInOutCubic`                            |
+| **Data Packet Flow** | Deterministic `(t * speed) % 1` along SVG path (`getPointAtLength`) or marching `stroke-dashoffset` | Linear speed matched to beat                              |
+| **Bar Chart Grow**   | `scaleY(0 -> 1)` anchored at baseline (`transform-origin: bottom`)                                  | `0.5`–`0.7s`, `easeOutExpo`, `0.06`–`0.10s` stagger       |
+| **Line Chart Draw**  | Path `stroke-dashoffset` from `totalLength -> 0`                                                    | `0.8`–`1.2s`, `easeInOutCubic`                            |
+| **Number Count-Up**  | Eased interpolation + `Intl.NumberFormat` + `tabular-nums`                                          | `0.6`–`1.2s`, `easeOutCubic`; always land on exact target |
 
 ## Manim Technical Explainers
 

@@ -4,11 +4,11 @@ This reference covers editing real footage, talking-head videos, vlogs, and repu
 
 ## Platform Specs And Safe Zones
 
-| Platform | Aspect Ratio | Resolution | Loudness Target | Notes |
-| --- | --- | --- | --- | --- |
-| **YouTube / Landscape** | `16:9` | `1920x1080` (or `3840x2160`) | `-14` to `-16 LUFS` | Keep titles inside 90% action-safe, 80% title-safe |
-| **TikTok / Reels / Shorts** | `9:16` | `1080x1920` | `-14` to `-16 LUFS` | Recompose vertically; never shrink landscape bars |
-| **Feed / Square** | `1:1` | `1080x1080` | `-14` to `-16 LUFS` | Center focal subject and keep large mobile type |
+| Platform                    | Aspect Ratio | Resolution                   | Loudness Target     | Notes                                              |
+| --------------------------- | ------------ | ---------------------------- | ------------------- | -------------------------------------------------- |
+| **YouTube / Landscape**     | `16:9`       | `1920x1080` (or `3840x2160`) | `-14` to `-16 LUFS` | Keep titles inside 90% action-safe, 80% title-safe |
+| **TikTok / Reels / Shorts** | `9:16`       | `1080x1920`                  | `-14` to `-16 LUFS` | Recompose vertically; never shrink landscape bars  |
+| **Feed / Square**           | `1:1`        | `1080x1080`                  | `-14` to `-16 LUFS` | Center focal subject and keep large mobile type    |
 
 ### Vertical `9:16` UI Safe Zone (`1080x1920`)
 

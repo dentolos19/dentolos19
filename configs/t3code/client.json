@@ -6,6 +6,7 @@
   "browserSearchEngine": "google",
   "sidebarWorkingShelfEnabled": false,
   "boringSidebarEnabled": true,
+  "boringSidebarMultilineRows": true,
   "confirmTerminalClose": false,
   "threadDetailsItems": {
     "usage": true

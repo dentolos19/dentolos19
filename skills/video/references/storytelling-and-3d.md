@@ -23,8 +23,8 @@ Choose the narrative spine that fits the goal:
 
 Before modeling or animating, present a timecoded shot table with exact pacing, visual action, and narration:
 
-| Time | On-Screen Action | Narration / Audio |
-| --- | --- | --- |
+| Time           | On-Screen Action                                                               | Narration / Audio                                     |
+| -------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
 | `0:00–0:04.25` | **Scene Title**: Exact framing, character action, graphic change, and cut cue. | Exact spoken lines, pauses, and signature sound cues. |
 
 Break dense sequences into 1–2 second shots (for example, ~18–25 shots for a 35–45 second short) so every beat has a clear visual job.

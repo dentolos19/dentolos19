@@ -79,13 +79,6 @@
           "x-api-key": "{env:DENIZEN_API_KEY}"
         }
       },
-      "composio": {
-        "type": "remote",
-        "url": "https://connect.composio.dev/mcp",
-        "headers": {
-          "x-consumer-api-key": "{env:COMPOSIO_API_KEY}"
-        }
-      },
       "context7": {
         "type": "remote",
         "url": "https://mcp.context7.com/mcp",
@@ -99,10 +92,6 @@
         "headers": {
           "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
         }
-      },
-      "cua": {
-        "type": "local",
-        "command": ["cua-driver", "mcp", "--grant", "existing-profile"]
       },
       "playwright": {
         "type": "local",

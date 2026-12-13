@@ -5,9 +5,10 @@ At the start of each session, read my [Agent Instructions](https://app.notion.co
 ## Tools
 
 - Use the Conventions skill for coding, project, documentation, and Git conventions.
-- Use Composio tools and skills for additional context and integrations, including Notion.
+- Use the Composio CLI and skills for additional context and integrations, including Notion.
 - Use Context7 to supplement libraries' documentation and skills. You can also search with this.
-- Use Cua Driver for computer and browser use; fall back to the built-in browser or Playwright.
+- Use headless Playwright browser for your own testing, fallback to built-in browser if user authentication is required.
+- In T3 Code, use Cua Driver to use user's computer/browser sessions. For other harnesses, use your native computer/browser use.
 
 ## Rules
 
@@ -16,3 +17,9 @@ At the start of each session, read my [Agent Instructions](https://app.notion.co
 - Prefer HTML files for generating reports; show visualizations and keep explanations simple.
 - Use `osascript` on macOS or `pkexec` on Linux when administrator authorization is needed.
 - When updating environment variables, update the matching project in [Notion](https://app.notion.com/p/325b87074c4f802da1aafeedffae749b), if any.
+
+## Notes
+
+- In T3 Code, be aware of the other running threads in the same project. There might be some conflicts.
+- Create worktrees at `<repo>.worktrees/<branch>`, beside the repository, as GitKraken does.
+- When running multiple subagents, isolate concurrent edits in worktrees, rebase them back onto the current branch and do not merge, and clean up afterwards.

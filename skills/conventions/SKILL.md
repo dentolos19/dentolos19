@@ -3,7 +3,7 @@ name: conventions
 description: Applies the user's conventions for code, configuration, documentation, Git, layout, and stack. Use when writing code, configuring tooling, structuring projects, writing docs, or working with Git.
 ---
 
-# Project Conventions
+# Conventions
 
 Start with the user's request and the current repository's instructions, nearby code, and tooling.
 

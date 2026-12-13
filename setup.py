@@ -246,6 +246,16 @@ def copy_file(source: Path, target: Path):
     shutil.copy2(source, target)
 
 
+def link_file(source: Path, target: Path):
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    if target.is_dir() and not target.is_symlink():
+        raise OSError(f"Cannot link {source}: {target} is a directory.")
+
+    target.unlink(missing_ok=True)
+    target.symlink_to(source)
+
+
 def copy_tree(source: Path, target: Path):
     target.parent.mkdir(parents=True, exist_ok=True)
 
@@ -356,7 +366,8 @@ def install_packages():
 
 def install_configurations():
     home_path = Path.home()
-    agents_path = SCRIPT_PATH / "AGENTS.md"
+    # Every harness links its global instructions file to this one shared copy.
+    instructions_path = home_path / ".agents" / "AGENTS.md"
 
     def install_skills():
         skills = shutil.which("skills")
@@ -423,11 +434,17 @@ def install_configurations():
             with shell_path.open("a", encoding="utf-8") as file:
                 file.write(f"{separator}. ~/.personal\n")
 
+    def install_instructions():
+        print_message("Installing agent instructions...", indent_size=2)
+
+        copy_file(SCRIPT_PATH / "AGENTS.md", instructions_path)
+
     def install_antigravity():
         print_message("Installing Antigravity configurations...", indent_size=2)
 
+        # T3 Code's Antigravity profile links GEMINI.md, so a second AGENTS.md here would load the instructions twice.
         gemini_path = home_path / ".gemini"
-        copy_file(agents_path, gemini_path / "GEMINI.md")
+        link_file(instructions_path, gemini_path / "GEMINI.md")
         merge_json(load_json(CONFIG_PATH / "antigravity" / "config.json"), gemini_path / "config" / "config.json")
         merge_json(load_json(CONFIG_PATH / "antigravity" / "mcp.json"), gemini_path / "config" / "mcp_config.json")
         merge_json(
@@ -438,19 +455,13 @@ def install_configurations():
     def install_codex():
         print_message("Installing Codex configurations...", indent_size=2)
 
-        for destination in (
-            # home_path / "AGENTS.md",
-            home_path / ".agents" / "AGENTS.md",
-            home_path / ".codex" / "AGENTS.md",
-        ):
-            copy_file(agents_path, destination)
-
+        link_file(instructions_path, home_path / ".codex" / "AGENTS.md")
         merge_toml(CONFIG_PATH / "codex" / "config.toml", home_path / ".codex" / "config.toml")
 
     def install_claude():
         print_message("Installing Claude configurations...", indent_size=2)
 
-        copy_file(agents_path, home_path / ".claude" / "CLAUDE.md")
+        link_file(instructions_path, home_path / ".claude" / "CLAUDE.md")
         merge_json(load_json(CONFIG_PATH / "claude" / "settings.json"), home_path / ".claude" / "settings.json")
         merge_json(load_json(CONFIG_PATH / "claude" / "mcp.json"), home_path / ".claude.json")
 
@@ -468,6 +479,7 @@ def install_configurations():
         print_message("Installing OpenCode configurations...", indent_size=2)
 
         opencode_path = home_path / ".config" / "opencode"
+        link_file(instructions_path, opencode_path / "AGENTS.md")
         copy_configuration(CONFIG_PATH / "opencode" / "opencode.json", opencode_path / "opencode.json")
         copy_configuration(CONFIG_PATH / "opencode" / "cli.json", opencode_path / "cli.json")
 
@@ -517,6 +529,7 @@ def install_configurations():
     print_message("Installing configurations...")
 
     install_personal()
+    install_instructions()
     install_antigravity()
     install_codex()
     install_claude()

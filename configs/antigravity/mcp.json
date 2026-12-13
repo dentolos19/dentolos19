@@ -6,12 +6,6 @@
         "x-api-key": "{env:DENIZEN_API_KEY}"
       }
     },
-    "composio": {
-      "serverUrl": "https://connect.composio.dev/mcp",
-      "headers": {
-        "x-consumer-api-key": "{env:COMPOSIO_API_KEY}"
-      }
-    },
     "context7": {
       "serverUrl": "https://mcp.context7.com/mcp",
       "headers": {
@@ -26,7 +20,15 @@
     },
     "playwright": {
       "command": "bunx",
-      "args": ["--bun", "@playwright/mcp", "--browser", "chrome", "--user-data-dir", "{env:HOME}/.playwright/chrome", "--headless"]
+      "args": [
+        "--bun",
+        "@playwright/mcp",
+        "--browser",
+        "chrome",
+        "--user-data-dir",
+        "{env:HOME}/.playwright/chrome",
+        "--headless"
+      ]
     },
     "1password": {
       "command": "1password-mcp",
