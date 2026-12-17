@@ -8,7 +8,6 @@
 |-- .vscode/
 |-- docs/
 |-- .editorconfig
-|-- .env.template
 |-- AGENTS.md
 |-- DESIGN.md
 |-- Justfile

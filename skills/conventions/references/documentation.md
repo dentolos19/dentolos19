@@ -2,13 +2,6 @@
 
 Write documentation for the next agent or engineer. Keep each file short, factual, and current. Link to code instead of duplicating it.
 
-## Writing Style
-
-- Use American English.
-- Use Title Case for headings and short phrases, such as link text and table headers.
-- End full sentences with periods, including in bullets. Leave fragments, such as link lists and prerequisites, without periods.
-- Use bold sparingly for key terms, with punctuation outside the markers: `**Key Term**: Content`.
-
 ## Root Files
 
 - `README.md`: The public overview for humans. See [README.md](#readmemd).
@@ -54,12 +47,16 @@ Use the sections below in this order, omitting any that do not apply.
 
 ### Setup
 
-1. <Copy `.env.template` to `.env` and fill in the keys.>
-2. <Run `just setup`.>
+1. <Run `just setup`.>
+2. <Connect Alchemy to Infisical once with `bunx alchemy profile edit --add Infisical`. Without Infisical access, use your own or ask the owner for the secrets and put them into `.env`.>
 3. <Run `just start` and open the local URL.>
 
 ## Documentation
 
+- [Agent Instructions](AGENTS.md)
+- [Product Specifications](PRODUCT.md)
+- [Design System](DESIGN.md)
+- [Documentation Guidelines](docs/README.md)
 - [<Guide Title>](docs/guides/<topic>.md)
 
 ## License

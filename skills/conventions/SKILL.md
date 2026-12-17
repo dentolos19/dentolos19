@@ -19,11 +19,11 @@ Decide whose repository it is before applying anything below.
 
 Read only the references relevant to the task.
 
-- [Code](references/code.md) for coding style.
-- [Configuration](references/configuration.md) for editor configuration, ignore files, `.env` templates, the `Justfile`, etc.
+- [Configuration](references/configuration.md) for editor configuration, ignore files, environment variables, the `Justfile`, CI/CD pipelines, and more.
 - [Documentation](references/documentation.md) for writing style, documentation management, `README.md`, `AGENTS.md`, and skills.
 - [Git](references/git.md) for commits, pull requests, issues, and GitHub repository settings.
 - [Layout](references/layout.md) for directories and project structure.
+- [Personal](references/personal.md) for personal, coding, and writing preferences. Always apply this.
 - [Stack](references/stack.md) for framework, library, service, or tool choices.
 
 ## Reference Projects

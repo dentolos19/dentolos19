@@ -78,6 +78,10 @@
     {
       "provider": "antigravity",
       "model": "gemini-4-neon"
+    },
+    {
+      "provider": "antigravity",
+      "model": "gemini-helium"
     }
   ],
   "providerInstances": {
@@ -112,7 +116,7 @@
       "transport": {
         "type": "stdio",
         "command": "cua-driver",
-        "args": ["mcp"],
+        "args": ["mcp", "--grant", "existing-profile"],
         "env": []
       }
     }

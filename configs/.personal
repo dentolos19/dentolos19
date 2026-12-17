@@ -9,9 +9,16 @@ export NODE_USE_SYSTEM_CA=1
 # export NODE_TLS_REJECT_UNAUTHORIZED=0
 export HOMEBREW_NO_ENV_HINTS=1
 
+export ALCHEMY_PASSWORD="{env:ALCHEMY_PASSWORD}"
 export CLOUDFLARE_ACCOUNT_ID="{env:CLOUDFLARE_ACCOUNT_ID}"
 export CLOUDFLARE_API_TOKEN="{env:CLOUDFLARE_API_TOKEN}"
 export NEON_API_KEY="{env:NEON_API_KEY}"
+
+export INFISICAL_UNIVERSAL_AUTH_CLIENT_ID="{env:INFISICAL_CLIENT_ID}"
+export INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET="{env:INFISICAL_CLIENT_SECRET}"
+if [ -r "$HOME/.config/infisical/token" ]; then
+    export INFISICAL_TOKEN="$(cat "$HOME/.config/infisical/token")"
+fi
 
 if [ "$(uname -n | cut -d. -f1)" = "$WORK_HOSTNAME" ]; then
     export NODE_EXTRA_CA_CERTS="$HOME/.config/cloudflare/gateway-ca.pem"

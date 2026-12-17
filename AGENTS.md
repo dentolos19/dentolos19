@@ -7,8 +7,9 @@ At the start of each session, read my [Agent Instructions](https://app.notion.co
 - Use the Conventions skill for coding, project, documentation, and Git conventions.
 - Use the Composio CLI and skills for additional context and integrations, including Notion.
 - Use Context7 to supplement libraries' documentation and skills. You can also search with this.
-- Use headless Playwright browser for your own testing, fallback to built-in browser if user authentication is required.
+- For testing purposes, use a headless Playwright browser. If a human is required, use the built-in browser.
 - In T3 Code, use Cua Driver to use user's computer/browser sessions. For other harnesses, use your native computer/browser use.
+- When running tests that uses pointer lock, simulate it in the test. Real pointer lock moves the user's cursor, even in headless mode.
 
 ## Rules
 
@@ -16,7 +17,7 @@ At the start of each session, read my [Agent Instructions](https://app.notion.co
 - Work on the current branch; do not create branches unless explicitly asked.
 - Prefer HTML files for generating reports; show visualizations and keep explanations simple.
 - Use `osascript` on macOS or `pkexec` on Linux when administrator authorization is needed.
-- When updating environment variables, update the matching project in [Notion](https://app.notion.com/p/325b87074c4f802da1aafeedffae749b), if any.
+- When updating environment variables, update Infisical as well through the CLI.
 
 ## Notes
 
