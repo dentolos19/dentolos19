@@ -1,0 +1,123 @@
+# Projects
+
+## Stack
+
+### TypeScript
+
+- [**TanStack Start**](https://tanstack.com/start/latest): Full-stack web applications with routing, server rendering, and server functions.
+- [**TanStack Libraries**](https://tanstack.com): Routing, data fetching, forms, tables, and related application needs.
+- [**React**](https://react.dev): Prefer URL state for values that should be shareable or persistent.
+- [**shadcn/ui**](https://ui.shadcn.com/docs): Reusable components whose source lives in the project and can be customized.
+- [**Drizzle ORM**](https://orm.drizzle.team/docs/overview): Typed schemas, queries, and migrations; use plural table names and singular variables.
+- [**Bun**](https://bun.sh/docs): Manage dependencies, runtime, and native linting, formatting, type checking, and testing.
+
+### Python
+
+- [**uv**](https://docs.astral.sh/uv): Python versions, environments, dependencies, and lockfiles.
+- [**ty**](https://docs.astral.sh/ty): Python type checking without running the application.
+- [**Ruff**](https://docs.astral.sh/ruff): Python formatting and linting.
+
+### Services
+
+- [**Alchemy**](https://alchemy.run): Infrastructure and deployments declared in TypeScript.
+- [**Cloudflare**](https://developers.cloudflare.com): Workers and resources declared with Alchemy.
+- [**Infisical**](https://infisical.com/docs): Application secrets, in one project per application.
+- [**Neon**](https://neon.com/docs): Postgres hosting with database branching for isolated development.
+
+## Layout
+
+### Monolith Layout
+
+```text
+.
+|-- .github/
+|-- .vscode/
+|-- docs/
+|-- .editorconfig
+|-- AGENTS.md
+|-- DESIGN.md
+|-- Justfile
+|-- PRODUCT.md
+|-- README.md
+`-- <other project files>
+```
+
+### Monorepo Layout
+
+```text
+.
+|-- .github/
+|-- .vscode/
+|-- apps/
+|   `-- <name>/
+|-- docs/
+|-- packages/
+|   `-- <name>/
+|-- .editorconfig
+|-- AGENTS.md
+|-- compose.yml
+|-- DESIGN.md
+|-- Justfile
+|-- package.json
+|-- PRODUCT.md
+|-- README.md
+`-- <other project files>
+```
+
+Put runnable apps in `apps/<name>/` and shared code in `packages/<name>/`. Use a root `package.json` with Bun `workspaces` (`apps/*`, `packages/*`) and a single lockfile; Python apps keep their own `pyproject.toml` or join a `uv` workspace, and .NET apps stay out of the Bun workspaces (add a `*.slnx` file at the root when there is a .NET app).
+
+Each app follows its own TypeScript, Python, or .NET Application layout with its own `Justfile`, and does not repeat `.editorconfig`, `.vscode/`, or `.github/`, which live at the root. Root `Justfile` recipes such as `setup`, `install`, `check`, `test`, and `deploy` call each app's recipes (for example, `just apps/server/check`).
+
+### TypeScript Application
+
+```text
+.
+|-- .vscode/
+|-- migrations/
+|-- public/
+|-- src/
+|   |-- components/
+|   |-- lib/
+|   |-- routes/
+|   |-- server.ts
+|   `-- styles.css
+|-- tests/
+|-- .editorconfig
+|-- Justfile
+|-- package.json
+`-- <other project files>
+```
+
+### Python Application
+
+```text
+.
+|-- .vscode/
+|-- src/
+|   `-- main.py
+|-- tests/
+|-- .editorconfig
+|-- .python-version
+|-- Justfile
+|-- pyproject.toml
+`-- <other project files>
+```
+
+### .NET Application
+
+```text
+.
+|-- .vscode/
+|-- src/
+|   `-- <Project>/
+|       `-- <Project>.csproj
+|-- tests/
+|-- .editorconfig
+|-- <Project>.slnx
+|-- Justfile
+`-- <other project files>
+```
+
+## Editor
+
+- In `.vscode/`, add a `Setup` task in `tasks.json` that runs `just setup` and a launch configuration in `launch.json` that runs `just start` with `Setup` as its `preLaunchTask`.

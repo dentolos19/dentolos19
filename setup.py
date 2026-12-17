@@ -41,6 +41,7 @@ INDENT_COLORS = {
 
 BUN_PACKAGES = (
     "@anthropic-ai/claude-code",
+    "@infisical/cli",
     "@openai/codex",
     "@opencode/cli",
     "cf",
@@ -82,6 +83,7 @@ AGENT_SKILLS = {
     "effect-ts/skills": ("effect-ts",),
     "heygen-com/hyperframes": ("*",),
     "https://github.com/trycua/cua/tree/main/libs/cua-driver/rust/Skills": ("cua-driver",),
+    "infisical/ai-skills": ("infisical-api", "infisical-setup"),
     "mattpocock/skills": ("grill-me", "grilling"),
     "microsoft/playwright-cli": ("playwright-cli",),
     "ronykax/skills": ("draw-icons",),
@@ -488,7 +490,10 @@ def install_configurations():
 
         userdata_path = Path(os.environ.get("T3CODE_HOME", home_path / ".t3")) / "userdata"
         copy_tree(CONFIG_PATH / "t3code" / "themes", userdata_path / "themes")
-        merge_json(load_json(CONFIG_PATH / "t3code" / "settings.json"), userdata_path / "settings.json")
+        settings = load_json(CONFIG_PATH / "t3code" / "settings.json")
+        # T3 Code requires an absolute path here rather than a `~` shorthand.
+        settings["worktreesDirectory"] = str(home_path / ".worktrees")
+        merge_json(settings, userdata_path / "settings.json")
         merge_json(load_json(CONFIG_PATH / "t3code" / "client.json"), userdata_path / "client-settings.json")
 
     def install_git():
@@ -526,6 +531,38 @@ def install_configurations():
         playwright_path = home_path / ".playwright"
         copy_configuration(CONFIG_PATH / "playwright.json", playwright_path / "cli.config.json")
 
+    def install_infisical():
+        print_message("Installing Infisical configurations...", indent_size=2)
+
+        infisical = shutil.which("infisical")
+        if not infisical:
+            raise OSError("Infisical CLI is not available after Bun installation.")
+
+        client_id = os.environ.get("INFISICAL_CLIENT_ID")
+        client_secret = os.environ.get("INFISICAL_CLIENT_SECRET")
+        if not client_id or not client_secret:
+            raise OSError("The environment is missing required variables: INFISICAL_CLIENT_ID, INFISICAL_CLIENT_SECRET")
+
+        result = subprocess.run(
+            [infisical, "login", "--method=universal-auth", "--silent", "--plain"],
+            capture_output=True,
+            text=True,
+            env={
+                **os.environ,
+                "INFISICAL_UNIVERSAL_AUTH_CLIENT_ID": client_id,
+                "INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET": client_secret,
+            },
+        )
+        if result.returncode != 0 or not result.stdout.strip():
+            error = (result.stderr or result.stdout).strip() or f"exit code {result.returncode}"
+            print_message(f"Could not log in to Infisical: {error}", indent_size=4, color=WARNING_COLOR)
+            return
+
+        token_path = home_path / ".config" / "infisical" / "token"
+        token_path.parent.mkdir(parents=True, exist_ok=True)
+        token_path.write_text(f"{result.stdout.strip()}\n", encoding="utf-8")
+        token_path.chmod(0o600)
+
     print_message("Installing configurations...")
 
     install_personal()
@@ -539,6 +576,7 @@ def install_configurations():
     install_git()
     install_gitkraken()
     install_playwright()
+    install_infisical()
     install_skills()
 
     print_message("Configurations installed successfully!", indent_size=2, color=SUCCESS_COLOR)

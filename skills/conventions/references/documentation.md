@@ -2,13 +2,6 @@
 
 Write documentation for the next agent or engineer. Keep each file short, factual, and current. Link to code instead of duplicating it.
 
-## Writing Style
-
-- Use American English.
-- Use Title Case for headings and short phrases, such as link text and table headers.
-- End full sentences with periods, including in bullets. Leave fragments, such as link lists and prerequisites, without periods.
-- Use bold sparingly for key terms, with punctuation outside the markers: `**Key Term**: Content`.
-
 ## Root Files
 
 - `README.md`: The public overview for humans. See [README.md](#readmemd).
@@ -54,12 +47,16 @@ Use the sections below in this order, omitting any that do not apply.
 
 ### Setup
 
-1. <Copy `.env.template` to `.env` and fill in the keys.>
-2. <Run `just setup`.>
+1. <Run `just setup`.>
+2. <Connect Alchemy to Infisical once with `bunx alchemy profile edit --add Infisical`. Without Infisical access, use your own or ask the owner for the secrets and put them into `.env`.>
 3. <Run `just start` and open the local URL.>
 
 ## Documentation
 
+- [Agent Instructions](AGENTS.md)
+- [Product Specifications](PRODUCT.md)
+- [Design System](DESIGN.md)
+- [Documentation Guidelines](docs/README.md)
 - [<Guide Title>](docs/guides/<topic>.md)
 
 ## License
@@ -90,16 +87,12 @@ Structure `AGENTS.md` as below. Omit `## Rules` when there are none, and add a s
 
 ## Commands
 
-- `just setup`: <What it does.>
-- `just start`: <What it does.>
-
-## Stack
-
-<One sentence naming the frameworks, services, and tools.>
+- `just check`: <What it verifies.>
+- `<test command> <path>`: Runs one test file.
 
 ## Rules
 
-- <Project-specific rule that agents would otherwise get wrong.>
+- <Project-specific rule that agents would otherwise get wrong, and why.>
 
 ## Documentation
 
@@ -109,7 +102,9 @@ Structure `AGENTS.md` as below. Omit `## Rules` when there are none, and add a s
 - [<Guide Title>](docs/guides/<topic>.md)
 ```
 
-- List every `Justfile` recipe in `Justfile` order.
+- Include only what agents cannot see from the code: how to verify work, misleading patterns, decisions made elsewhere, and corrections made more than once. Leave out stack, folder, and code descriptions, which go stale and are quicker to read from the source.
+- List the commands for verifying work and any whose use is not obvious, in `Justfile` order. Leave the rest to `just --list`.
+- Enforce rules that cannot have exceptions with a check, hook, or permission rule instead of stronger wording.
 - Under `## Documentation`, link to guides, not individual decisions or plans. A rule may link to the decision it comes from.
 
 ## Documentation Folder
@@ -162,4 +157,9 @@ Trade-offs and follow-up work.
 
 ## Skills
 
-When authoring or revising skills, `AGENTS.md`, or task prompts, follow the [Skill Authoring Best Practices](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/best-practices). Write third-person descriptions that state what the skill does and when to use it, keep `SKILL.md` concise, load detailed guidance from references only when relevant, and define outcomes and boundaries without prescribing unnecessary steps.
+When authoring or revising skills, `AGENTS.md`, or task prompts, follow the [Skill Authoring Best Practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices). Write third-person descriptions that state what the skill does and when to use it, keep `SKILL.md` concise, load detailed guidance from references only when relevant, and define outcomes and boundaries without prescribing unnecessary steps.
+
+For how to write instructions for current Claude models, see:
+
+- [Rethinking Claude Code Best Practices](https://claude.dev/blog/rethinking-claude-code-best-practices/) for what belongs in `CLAUDE.md` and `AGENTS.md`, and when to use permission rules, hooks, or checks instead
+- [Getting the Most Out of Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) for prompting, testing limits, effort levels, and subagent reviews
