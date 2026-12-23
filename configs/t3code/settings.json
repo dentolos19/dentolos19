@@ -36,7 +36,7 @@
   "sidebarAutoSettleOnMerge": false,
   "enableDeviceSupport": true,
   "enableAgentDeviceAccess": true,
-  "defaultTheme": "aurora",
+  "defaultTheme": "orbit",
   "defaultAppearance": "dark",
   "defaultModelSelection": {
     "instanceId": "claudeAgent",
