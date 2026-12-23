@@ -30,17 +30,9 @@
 | Hackathon / Competition                        | Project / Team                                                                     | Stage         | Achievement      |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------- | ------------- | ---------------- |
 | 7th Kibo Robot Programming Challenge (2026)    | Anomaly                                                                            | International | _Ongoing_        |
-| NASA Space Apps Challenge 2026                 | [Tekong](https://tekong.dennise.me)                                                | International | _Judging_        |
+| NASA Space Apps Challenge 2026                 | [Space Tekong](https://tekong.dennise.me)                                          | International | Participation    |
 | National AI Student Challenge 2026             | [Logdog](https://logdog.dennise.me)                                                | National      | Top 8 (Micron)   |
 | 6th Kibo Robot Programming Challenge (2025)    | [AstroVibe](https://humans-in-space.jaxa.jp/krpc/6th/#:~:text=Astrovibe,Singapore) | International | Top 11           |
 | Code Overflow 2024                             | [Pennywise](https://pennywise.dennise.me)                                          | School        | Committee Choice |
-| Code Overflow 2023                             | [Anywhere Fitness](https:///anywherefitness.dennise.me)                            | School        | Top 3            |
+| Code Overflow 2023                             | [Anywhere Fitness](https://anywherefitness.dennise.me)                             | School        | Top 3            |
 | National Cyberwellness Advocacy Challenge 2022 | [Faker Spotter](https://fakerspotter.dennise.me)                                   | National      | Silver           |
-
-## 📎 My Projects
-
-- [**Personal Projects**](https://github.com/dentolos19?tab=repositories&q=-topic%3Aexperimental%2Chackathon%2Cassignment&sort=stargazers): My work made for the general public.
-- [**Community Projects**](https://github.com/dentolos19?tab=repositories&q=topic%3Acommunity&sort=stargazers): My work made for the open source community.
-- [**Experimental Projects**](https://github.com/dentolos19?tab=repositories&q=topic%3Aexperimental&sort=stargazers): My experimental projects.
-- [**Hackathon Projects**](https://github.com/dentolos19?tab=repositories&q=topic%3Ahackathon&sort=stargazers): My hackathon projects.
-- [**School Assignments**](https://github.com/dentolos19?tab=repositories&q=topic%3Aassignment&sort=stargazers): My school assignments.
