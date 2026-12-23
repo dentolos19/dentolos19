@@ -30,7 +30,7 @@
 | Hackathon / Competition                        | Project / Team                                                                     | Stage         | Achievement      |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------- | ------------- | ---------------- |
 | 7th Kibo Robot Programming Challenge (2026)    | Anomaly                                                                            | International | _Ongoing_        |
-| NASA Space Apps Challenge 2026                 | [Space Tekong](https://tekong.dennise.me)                                          | International | Participation    |
+| NASA Space Apps Challenge 2026                 | [Skywander](https://skywander.dennise.me)                                          | International | Participation    |
 | National AI Student Challenge 2026             | [Logdog](https://logdog.dennise.me)                                                | National      | Top 8 (Micron)   |
 | 6th Kibo Robot Programming Challenge (2025)    | [AstroVibe](https://humans-in-space.jaxa.jp/krpc/6th/#:~:text=Astrovibe,Singapore) | International | Top 11           |
 | Code Overflow 2024                             | [Pennywise](https://pennywise.dennise.me)                                          | School        | Committee Choice |
