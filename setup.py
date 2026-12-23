@@ -55,6 +55,7 @@ BREW_PACKAGES = (
     "azure-cli",
     "ffmpeg",
     "font-jetbrains-mono-nerd-font",
+    "gcloud-cli",
     "gh",
     "gitkraken-cli",
     "just-lsp",

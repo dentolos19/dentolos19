@@ -14,38 +14,56 @@
       "models": {
         "bedrock.claude-opus-5-5": {
           "name": "Claude Opus 5.5",
-          "reasoning": true,
+          "settings": {
+            "reasoningEffort": "high"
+          },
+          "capabilities": {
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high", "xhigh", "max"]
+            }
+          },
           "limit": {
             "context": 1000000,
             "output": 64000
-          },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
           }
         },
         "bedrock.claude-sonnet-5-5": {
           "name": "Claude Sonnet 5.5",
-          "reasoning": true,
+          "settings": {
+            "reasoningEffort": "high"
+          },
+          "capabilities": {
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high", "xhigh", "max"]
+            }
+          },
           "limit": {
             "context": 1000000,
             "output": 64000
-          },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
           }
         },
         "bedrock.claude-haiku-5-5": {
           "name": "Claude Haiku 5.5",
-          "reasoning": true,
+          "settings": {
+            "reasoningEffort": "high"
+          },
+          "capabilities": {
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high", "xhigh", "max"]
+            }
+          },
           "limit": {
             "context": 1000000,
             "output": 64000
-          },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
           }
         }
       }
@@ -53,20 +71,20 @@
   },
   "agents": {
     "build": {
-      "model": "platform-ai/bedrock.claude-opus-5-5"
+      "model": "platform-ai/bedrock.claude-opus-5-5#high"
     },
     "plan": {
-      "model": "platform-ai/bedrock.claude-opus-5-5"
+      "model": "platform-ai/bedrock.claude-opus-5-5#high"
     },
     "compaction": {
-      "model": "platform-ai/bedrock.claude-sonnet-5-5"
+      "model": "platform-ai/bedrock.claude-sonnet-5-5#high"
     },
     "general": {
-      "model": "platform-ai/bedrock.claude-sonnet-5-5",
+      "model": "platform-ai/bedrock.claude-sonnet-5-5#high",
       "hidden": true
     },
     "explore": {
-      "model": "platform-ai/bedrock.claude-haiku-5-5",
+      "model": "platform-ai/bedrock.claude-haiku-5-5#high",
       "hidden": true
     }
   },

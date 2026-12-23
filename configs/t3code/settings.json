@@ -115,8 +115,11 @@
       "enabled": true,
       "transport": {
         "type": "stdio",
-        "command": "cua-driver",
-        "args": ["mcp", "--grant", "existing-profile"],
+        "command": "/bin/sh",
+        "args": [
+          "-c",
+          "cua-driver status >/dev/null 2>&1 && exec cua-driver mcp; cua-driver mcp --grant existing-profile || exec cua-driver mcp"
+        ],
         "env": []
       }
     }
