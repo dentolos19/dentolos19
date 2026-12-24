@@ -2,6 +2,14 @@
 # dependencies = ["onepassword-sdk>=0.4.2", "tomlkit>=0.15.2"]
 # ///
 
+"""
+Set up this machine from this repository.
+
+Installs the packages, configurations, and skills, then updates the installed tools. Secrets come from 1Password and
+fill in the {env:...} placeholders in configs/. App settings are mostly merged, which keeps the ones that only exist on
+this machine, while files such as .gitconfig and .personal are overwritten.
+"""
+
 import asyncio
 import json
 import os
