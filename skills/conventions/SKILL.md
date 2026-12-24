@@ -1,6 +1,6 @@
 ---
 name: conventions
-description: Applies the user's conventions for code, configuration, documentation, tooling, and stack. Use when writing code, configuring tooling, structuring projects, writing docs, or working with Git.
+description: Applies the user's conventions for coding, configuration, documentation, tooling, and stack. Use when writing code, configuring tooling, structuring projects, writing docs, or working with Git.
 ---
 
 # Conventions
@@ -20,7 +20,7 @@ Decide whose repository it is before applying anything below.
 Apply personal conventions to every task, and read the others only when relevant.
 
 - [Personal](references/personal.md) for personal, coding, and writing preferences.
-- [Projects](references/projects.md) for preferred tech stack and directory layout choices.
+- [Projects](references/projects.md) for preferred tech stack, project settings, and directory layout.
 - [Configuration](references/configuration.md) for editor configuration, ignore files, environment variables, command runners, and CI/CD pipelines.
 - [Documentation](references/documentation.md) for writing style, documentation guidelines, `README.md`, `AGENTS.md`, and skills.
-- [Git](references/git.md) for commits, issues, pull requests, releases, and GitHub settings.
+- [Git](references/git.md) for commits, branches, issues, pull requests, releases, and GitHub settings.

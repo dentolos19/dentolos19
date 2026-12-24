@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "denizen": {
-      "serverUrl": "https://dennise.me/mcp",
+      "serverUrl": "https://chat.dennise.me/mcp",
       "headers": {
         "x-api-key": "{env:DENIZEN_API_KEY}"
       }

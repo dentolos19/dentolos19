@@ -92,7 +92,7 @@
     "servers": {
       "denizen": {
         "type": "remote",
-        "url": "https://dennise.me/mcp",
+        "url": "https://chat.dennise.me/mcp",
         "headers": {
           "x-api-key": "{env:DENIZEN_API_KEY}"
         }

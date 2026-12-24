@@ -16,7 +16,7 @@ sidebarShowYourDotInRecents = false
 preventSleepWhileRunning = true
 keepRemoteControlAwakeWhilePluggedIn = true
 followUpQueueMode = "steer"
-git-commit-instructions = "Describe commit messages as past-tense actions, such as `Added README.md` or `Updated authentication system`."
+git-commit-instructions = "Follow conventional commits with a lowercase, imperative description, such as `docs: add README.md` or `feat(auth): support passkeys`."
 git-pr-instructions = "Write PR titles as a feature or a fix, like `Case Region Improvements` or `Agentic Integration`. For PR descriptions, include a summary section with a overview of the PR, and then the changes section listing the specific modifications."
 
 [desktop.appearanceLightChromeTheme.fonts]
@@ -50,7 +50,7 @@ max_wait_timeout_ms = 3600000
 
 [mcp_servers.denizen]
 enabled = true
-url = "https://dennise.me/mcp"
+url = "https://chat.dennise.me/mcp"
 http_headers = { "x-api-key" = "{env:DENIZEN_API_KEY}" }
 
 [mcp_servers.context7]

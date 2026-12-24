@@ -24,7 +24,14 @@
 - [**Infisical**](https://infisical.com/docs): Application secrets, in one project per application.
 - [**Neon**](https://neon.com/docs): Postgres hosting with database branching for isolated development.
 
-## Layout
+## Projects
+
+A concept project was made for a school project or a problem statement, such as a hackathon, and is not meant for real use. Anything else is a real app and gets neither label. Ask when the origin is unclear, or when a competition project may have become a real app.
+
+- **Banner**: Show `Concept app. Not for use in real situations.` in a slim strip fixed to the bottom of every page, styled with the app's own colors. Keep it visible, and make full-height layouts, dialogs, and anything pinned to the bottom leave room for it.
+- **Repository**: Add the `concept` topic on GitHub.
+
+## Layouts
 
 ### Monolith Layout
 

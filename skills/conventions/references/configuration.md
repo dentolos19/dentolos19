@@ -40,7 +40,7 @@ dotenv_file := if environment == "" { ".env" } else { ".env." + environment }
 
 - Order top-level keys as `name`, `run-name`, `on`, `permissions`, `concurrency`, `env`, and `jobs`. Match `run-name` to `name`, with an optional parenthetical suffix.
 - Set top-level `permissions` to `contents: read`. Scope elevated permissions (such as `id-token: write`) and secret `env` to the specific job that needs them.
-- Set `concurrency` with `cancel-in-progress: true` and short workflow-prefixed groups: `Deploy-${{ github.ref_name }}`, `Security-${{ github.ref_name }}`, and for reusable PR/call workflows `Test-${{ github.event_name == 'pull_request' && github.ref_name || github.run_id }}`.
+- Set `concurrency` with short workflow-prefixed groups: `Deploy-${{ github.ref_name }}`, `Security-${{ github.ref_name }}`, and for reusable PR/call workflows `Test-${{ github.event_name == 'pull_request' && github.ref_name || github.run_id }}`.
 - Pin every action to a full commit SHA with its release tag in a comment (`actions/checkout@<sha> # v7.0.1`), pass `persist-credentials: false` to `actions/checkout`, and set `timeout-minutes` on every job.
 - Give jobs and steps Title Case names (such as `Checkout Source`, `Setup Bun`, and `Deploy App`) and separate steps with an empty line.
 - Format cache keys as `v{version}-{group}-{dependencies}`, with no spaces or dashes in `{group}` and only the inputs needed for invalidation or isolation. Use matching prefixes for `restore-keys`, reuse the restore step's `cache-primary-key` in separate save steps, and bump the version when the format becomes incompatible.

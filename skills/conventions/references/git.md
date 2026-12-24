@@ -2,9 +2,23 @@
 
 ## Commits
 
-- Write the subject as a past-tense action in sentence case without a trailing period, such as `Added README.md` or `Updated authentication system`.
+Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), even when the older history in one of my repositories does not.
+
+- Write the subject as `<type>(<scope>): <description>`, such as `docs: add README.md` or `feat(auth): support passkeys`. The scope is optional and names the part of the codebase that changed.
+- Use `feat` for new features and `fix` for bug fixes. Otherwise, use `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`.
+- Write the description as an imperative action, starting in lowercase and without a trailing period.
+- Mark breaking changes with `!` before the colon, such as `feat(api)!: remove v1 endpoints`. Add a `BREAKING CHANGE: <description>` footer when the subject does not explain what broke or how to migrate.
 - Add a body when the subject alone does not explain the change: one or two short paragraphs on what changed and why, in plain language.
 - Do not hard-wrap the body. Write each paragraph on a single line.
+
+## Branches
+
+Follow [Conventional Branch](https://conventionalbranch.org/) when creating a branch, with additional types.
+
+- Name it `<type>/<description>`, such as `feature/add-login-page` or `fix/issue-25-header-overlap`. Include the issue number when there is one.
+- Use `feature` for new features, `fix` for bug fixes, `security` for security fixes, `hotfix` for other urgent fixes, `release` for preparing a release (`release/v1.2.0`), and `chore` for everything else.
+- Use only lowercase letters, numbers, and single hyphens between words. Use dots only in version numbers.
+- Keep `main` as the trunk branch, without a prefix.
 
 ## Issues
 
@@ -101,7 +115,7 @@ Closes #<number>
 
 - Set the about description to a short, direct, one-sentence description of the product or purpose.
 - Set the homepage to a verified public project URL, such as the custom domain declared by its deployment configuration.
-- For topics, use lowercase, single-word topics. Include languages, major frameworks, platforms, and concise product-domain terms.
+- For topics, use lowercase, single-word topics. Include languages, major frameworks, platforms, and concise product-domain terms. Add `concept` to [concept projects](projects.md#concept-projects).
 - Remove stale, misspelled, redundant, or speculative topics when replacing the topic set. Do not include frameworks the repository does not depend on, redundant tags like `web`, or incidental ones like `css`.
 - Enable secret scanning and push protection for eligible repositories.
 - Add `.github/SECURITY.md` (`# Security Policy`) covering private email reporting, and supported versions.
