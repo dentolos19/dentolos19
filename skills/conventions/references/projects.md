@@ -75,6 +75,8 @@ Put runnable apps in `apps/<name>/` and shared code in `packages/<name>/`. Use a
 
 Each app follows its own TypeScript, Python, or .NET Application layout with its own `Justfile`, and does not repeat `.editorconfig`, `.vscode/`, or `.github/`, which live at the root. Root `Justfile` recipes such as `setup`, `install`, `check`, `test`, and `deploy` call each app's recipes (for example, `just apps/server/check`).
 
+Do not nest files in a folder that repeats the app's or package's name. In `apps/chat/`, use `src/components/` and `src/lib/` directly, not `src/components/chat/`. The same applies when splitting an app out of a larger one: move its files up a level.
+
 ### TypeScript Application
 
 ```text

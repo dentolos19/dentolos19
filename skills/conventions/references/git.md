@@ -115,7 +115,7 @@ Closes #<number>
 
 - Set the about description to a short, direct, one-sentence description of the product or purpose.
 - Set the homepage to a verified public project URL, such as the custom domain declared by its deployment configuration.
-- For topics, use lowercase, single-word topics. Include languages, major frameworks, platforms, and concise product-domain terms. Add `concept` to [concept projects](projects.md#concept-projects).
+- For topics, use lowercase, single-word topics. Include languages, major frameworks, platforms, and concise product-domain terms. Add `concept` to [concept projects](projects.md#projects).
 - Remove stale, misspelled, redundant, or speculative topics when replacing the topic set. Do not include frameworks the repository does not depend on, redundant tags like `web`, or incidental ones like `css`.
 - Enable secret scanning and push protection for eligible repositories.
 - Add `.github/SECURITY.md` (`# Security Policy`) covering private email reporting, and supported versions.

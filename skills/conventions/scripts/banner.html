@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The README banner. Fill in the placeholders and load the font, then screenshot the page at 1280x320 with a device scale of 2. -->
+<style>
+  :root {
+    --background: <The background color of icon.svg>;
+    --name: #ffffff;
+    --tagline: <An accent color from the logo that reads clearly>;
+  }
+  * {
+    margin: 0;
+    box-sizing: border-box;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 1280px;
+    height: 320px;
+    padding: 0 72px 0 88px;
+    background: var(--background);
+    font-family: "<The app's heading font, or Inter>", sans-serif;
+    white-space: nowrap;
+  }
+  h1 {
+    /* 72px for a name over 16 characters. */
+    font-size: 84px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--name);
+  }
+  p {
+    margin-top: 14px;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--tagline);
+  }
+  svg {
+    flex: none;
+    width: 304px;
+    height: 304px;
+  }
+</style>
+<div>
+  <h1><Project Name></h1>
+  <p><What it does, in under 55 characters></p>
+</div>
+<svg viewBox="0 0 512 512"><!-- The logo from icon.svg, without its background. --></svg>

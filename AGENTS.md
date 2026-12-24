@@ -5,6 +5,7 @@ At the start of each session, read my [Agent Instructions](https://app.notion.co
 ## Tools
 
 - Use the Conventions skill for coding, project, documentation, and Git conventions.
+- Use the Unslop skill for removing slop content and vibecoded looking UIs.
 - Use the Composio CLI and skills for additional context and integrations, including Notion.
 - Use Context7 to supplement libraries' documentation and skills. You can also search with this.
 - When managing environment variables, update the secrets in Infisical through the CLI.
@@ -28,3 +29,13 @@ At the start of each session, read my [Agent Instructions](https://app.notion.co
 - When running separate worktrees concurrently, use separate local ports, Docker services, and other isolated resources to avoid conflicts.
 - When running multiple subagents, isolate concurrent edits in worktrees, rebase them back onto the current branch and do not merge, and clean up afterwards.
 - In T3 Code, be aware of the other running threads in the same project. There might be some conflicts in work done or files changed.
+
+## APIs
+
+Every session has these variables, which you can use to access my services through their APIs or CLIs. Never print their values.
+
+- `ALCHEMY_PASSWORD`: Encrypts the secrets in Alchemy's deployment state. Do not change it, or the existing state can no longer be read.
+- `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`: Cloudflare, for Workers, D1, R2, and DNS zones. Alchemy also deploys with them.
+- `INFISICAL_TOKEN`: Infisical, for each project's application secrets.
+- `NEON_API_KEY`: Neon, for Postgres projects and branches.
+- `RAILWAY_API_TOKEN`: Railway, for projects, services, and deployments.

@@ -73,7 +73,11 @@ Licensed under the [MIT License](LICENSE).
 
 - Save it at the repository root as `banner.png`.
 - Render at 2560x640, a 4:1 ratio drawn at 1280x320 and scaled 2x for high-density displays.
-- Compose it for the banner format instead of cropping or fading an existing image. Build it as HTML or SVG.
+- Build it from [banner.html](../scripts/banner.html), which has the exact sizes.
+  - **Layout**: Put the project name with a one-line tagline under it on the left, and the logo large on the right. Add nothing else, such as feature chips, screenshots, gradients, glows, or patterns.
+  - **Background**: Use the solid background color of `icon.svg`. When that is white, use a light tint, such as `#edf1f7`, so that the banner stands out from a white page.
+  - **Logo**: Use the mark from `icon.svg` without its background, whole and never cropped.
+  - **Text**: Set the name in the app's own heading font, or Inter when it has none, in white, or in the app's ink color on a light background. Say what the project does in a tagline under 55 characters, in an accent color from the logo that reads clearly on the background.
 - Use only the project name as the `alt` text.
 
 ## Agent Instructions

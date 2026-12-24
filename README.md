@@ -35,4 +35,4 @@
 | 6th Kibo Robot Programming Challenge (2025)    | [AstroVibe](https://humans-in-space.jaxa.jp/krpc/6th/#:~:text=Astrovibe,Singapore) | International | Top 11           |
 | Code Overflow 2024                             | [Pennywise](https://pennywise.dennise.me)                                          | School        | Committee Choice |
 | Code Overflow 2023                             | [Anywhere Fitness](https://anywherefitness.dennise.me)                             | School        | Top 3            |
-| National Cyberwellness Advocacy Challenge 2022 | [Faker Spotter](https://fakerspotter.dennise.me)                                   | National      | Silver           |
+| National Cyberwellness Advocacy Challenge 2021 | [Faker Spotter](https://fakerspotter.dennise.me)                                   | National      | Silver           |
