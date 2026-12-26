@@ -1,6 +1,6 @@
 # Agent Instructions
 
-At the start of each session, read my [Agent Instructions](https://app.notion.com/p/41ab87074c4f81218c30dd180d7a148d) page in Notion as standing instructions.
+Use Denizen's MCP server as the memory that all of my agents share: search it with `search_memories` before work that depends on me or my preferences, and save lasting facts with `save_memory`. Keep facts about one repository in its docs.
 
 ## Tools
 
