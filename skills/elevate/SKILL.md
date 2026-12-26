@@ -34,8 +34,8 @@ Small details count, including those in the background.
 
 ## Boundaries
 
-- Make the creative decisions yourself instead of stopping to ask, and note the important ones in the report. When calling the Unslop skill, keep this autonomy and Elevate's iteration loop instead of stopping for direction or capping renders. Still ask before a major structural redesign, removing features users rely on, spending money, deploying, or deleting their work.
-- Read the Conventions skill for repository precedence, and follow the project's conventions and `DESIGN.md`. A higher standard is not a reason to replace its style.
+- Make the decisions yourself, including redesigns, and note the important ones in the report. Ask only before spending money, deploying, removing a feature people rely on, or deleting work that cannot be recovered.
+- Start from the Conventions skill and the project's `DESIGN.md`, and improve on the existing style where it holds the work back.
 - Stay within any time or cost limit the user sets. If it runs out, finish with a working version.
 
 ## Report

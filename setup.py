@@ -52,7 +52,9 @@ BUN_PACKAGES = (
     "@infisical/cli",
     "@openai/codex",
     "@opencode/cli",
+    "@playwright/cli",
     "cf",
+    "eas-cli",
     "neon",
     "skills",
 )
@@ -65,11 +67,13 @@ BREW_PACKAGES = (
     "font-jetbrains-mono-nerd-font",
     "gcloud-cli",
     "gh",
+    "git-lfs",
     "gitkraken-cli",
     "just-lsp",
     "just",
     "node",
     "oven-sh/bun/bun",
+    "railway",
     "starship",
     "uv",
 )
@@ -242,8 +246,6 @@ def run_script(url: str, *, shell: str = "bash", env: dict[str, str]):
     if not bash or not shutil.which("curl"):
         raise OSError(f"Bash and curl are required to run {url}.")
 
-    # The installers skip shell setup because ~/.personal already manages PATH, and skip agent setup because the
-    # configurations are installed from this repository.
     run_command([bash, "-c", f"set -o pipefail; curl -fsSL {shlex.quote(url)} | {shell}"], env={**os.environ, **env})
 
 
@@ -337,8 +339,6 @@ def install_packages():
 
         env = {"CUA_DRIVER_NO_MODIFY_PATH": "1", "CUA_DRIVER_NO_CONNECT": "1", "CUA_DRIVER_NO_TEST": "1"}
         if shutil.which("cua-driver"):
-            # The update check sometimes finds no driver release among the repository's other releases, so a failed
-            # update keeps the installed version instead of stopping the setup.
             try:
                 run_command(["cua-driver", "update", "--apply"], env={**os.environ, **env})
             except subprocess.CalledProcessError:
@@ -357,7 +357,6 @@ def install_packages():
         if not uvx:
             raise OSError("uvx is not available after Homebrew installation.")
 
-        # The addon is copied into the newest Blender's user addons folder, replacing any older copy.
         if subprocess.run([uvx, "mcp-for-blender", "addon-paths"], capture_output=True).returncode != 0:
             print_message("Blender is not initialized; skipping its addon.", indent_size=4)
             return
@@ -377,7 +376,6 @@ def install_packages():
 
 def install_configurations():
     home_path = Path.home()
-    # Every harness links its global instructions file to this one shared copy.
     instructions_path = home_path / ".agents" / "AGENTS.md"
 
     def install_skills():
@@ -445,6 +443,34 @@ def install_configurations():
             with shell_path.open("a", encoding="utf-8") as file:
                 file.write(f"{separator}. ~/.personal\n")
 
+    def install_certificates():
+        certificate_path = home_path / ".config" / "cloudflare" / "gateway-ca.pem"
+        java_home = os.environ.get("JAVA_HOME")
+        if platform.node().split(".")[0] != WORK_HOSTNAME or not certificate_path.is_file() or not java_home:
+            return
+
+        print_message("Installing Java certificates...", indent_size=2)
+
+        trust_store_path = certificate_path.with_name("java-cacerts")
+        temporary_path = trust_store_path.with_suffix(".tmp")
+        shutil.copyfile(Path(java_home) / "lib" / "security" / "cacerts", temporary_path)
+        run_command(
+            [
+                str(Path(java_home) / "bin" / "keytool"),
+                "-importcert",
+                "-noprompt",
+                "-alias",
+                "cloudflare-gateway",
+                "-file",
+                str(certificate_path),
+                "-keystore",
+                str(temporary_path),
+                "-storepass",
+                "changeit",
+            ]
+        )
+        temporary_path.replace(trust_store_path)
+
     def install_instructions():
         print_message("Installing agent instructions...", indent_size=2)
 
@@ -453,7 +479,6 @@ def install_configurations():
     def install_antigravity():
         print_message("Installing Antigravity configurations...", indent_size=2)
 
-        # T3 Code's Antigravity profile links GEMINI.md, so a second AGENTS.md here would load the instructions twice.
         gemini_path = home_path / ".gemini"
         link_file(instructions_path, gemini_path / "GEMINI.md")
         merge_json(load_json(CONFIG_PATH / "antigravity" / "config.json"), gemini_path / "config" / "config.json")
@@ -500,7 +525,6 @@ def install_configurations():
         userdata_path = Path(os.environ.get("T3CODE_HOME", home_path / ".t3")) / "userdata"
         copy_tree(CONFIG_PATH / "t3code" / "themes", userdata_path / "themes")
         settings = load_json(CONFIG_PATH / "t3code" / "settings.json")
-        # T3 Code requires an absolute path here rather than a `~` shorthand.
         settings["worktreesDirectory"] = str(home_path / ".worktrees")
         merge_json(settings, userdata_path / "settings.json")
         merge_json(load_json(CONFIG_PATH / "t3code" / "client.json"), userdata_path / "client-settings.json")
@@ -575,6 +599,7 @@ def install_configurations():
     print_message("Installing configurations...")
 
     install_personal()
+    install_certificates()
     install_instructions()
     install_antigravity()
     install_codex()

@@ -40,10 +40,10 @@ dotenv_file := if environment == "" { ".env" } else { ".env." + environment }
 
 Name every resource explicitly instead of using Alchemy's generated names. Derive the names from one `names` helper in `alchemy.run.ts`, copied from the closest reference project.
 
-- **Main Resources**: Give the Worker that serves the main domain, the database, and the bucket the app's plain name, such as `facilix`. Cloudflare keeps the names of different resource types separate, so they can share one.
-- **Other Resources**: Use `<app>-<resource>`, such as `initiate-notifications`. This includes additional Workers.
-- **Equal Apps**: When a project holds several equal apps, name every Worker `<project>-<app>`, including the one on the main domain, such as `denizen-portfolio` and `denizen-mail`.
-- **Stages**: Leave production without a suffix. Append `-<stage>` in every other stage, in lowercase and with hyphens in place of anything outside `a-z`, `0-9`, and `-`, such as `facilix-staging`.
+- **Main Resources**: Give the Worker that serves the main domain, the database, and the bucket the app's plain name, such as `acme`. Cloudflare keeps the names of different resource types separate, so they can share one.
+- **Other Resources**: Use `<app>-<resource>`, such as `acme-notifications`. This includes additional Workers.
+- **Equal Apps**: When a project holds several equal apps, name every Worker `<project>-<app>`, including the one on the main domain, such as `acme-portfolio` and `acme-mail`.
+- **Stages**: Leave production without a suffix. Append `-<stage>` in every other stage, in lowercase and with hyphens in place of anything outside `a-z`, `0-9`, and `-`, such as `acme-staging`.
 - **Railway**: Name the project `<app>` or `<app>-<stage>`, and its services by role: `app`, `server`, `edge`, `database`, and `storage`. Each stage has its own project, so services need no suffix.
 - **Neon**: Use one project per app, named `<app>`, with one branch per stage: `main` for production, and the stage's name for the others, such as `staging`. Production creates the project, and other stages refer to it with `Neon.Project.ref`.
   - Set `databaseName` to `main` and `roleName` to `<app>` when creating the project, because changing either later replaces the whole project.
@@ -51,7 +51,7 @@ Name every resource explicitly instead of using Alchemy's generated names. Deriv
 - **AWS**: Use the same names as Cloudflare: `<app>` for the main resource, `<app>-<resource>` for the rest, and `-<stage>` outside production.
   - Deploy production and the other stages to separate accounts, one for production and one for development, each shared by all apps. Keep the stage suffix, because several stages share the development account.
   - End S3 bucket names with the account ID, after any stage, such as `<app>-backups-<account ID>` or `<app>-staging-<account ID>`, because every AWS customer shares the same bucket names. Read the ID from a setting instead of writing it in the code.
-  - Put Parameter Store secrets under `/<app>/<stage>/<KEY>`, and name the app's log group `/<app>/<stage>`. Write production out here, such as `/facilix/production`.
+  - Put Parameter Store secrets under `/<app>/<stage>/<KEY>`, and name the app's log group `/<app>/<stage>`. Write production out here, such as `/acme/production`.
 - **Logical IDs**: Use PascalCase roles, such as `Database`, `Bucket`, and `App`. Changing one replaces the resource unless `Alchemy.renamedFrom` declares the old ID.
 - **Renaming**: Do not rename a deployed resource only to match these rules. A new name replaces a Worker, D1 database, R2 bucket, queue, or Vectorize index and deletes the old one with its data, including a Worker's Durable Objects. Plan it as a migration and ask first.
 

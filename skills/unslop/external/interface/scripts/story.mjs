@@ -5,7 +5,8 @@ import { execFileSync } from "node:child_process";
 import { basename, dirname, join, resolve } from "node:path";
 import { contentType, decodeStoryPath, resolveStoryFile } from "./story-path.mjs";
 
-const usage = "usage: node story.mjs <story.html> <out.mp4> [--wide], or node story.mjs <story.html> --play to watch it live in a browser window";
+const usage =
+  "usage: node story.mjs <story.html> <out.mp4> [--wide], or node story.mjs <story.html> --play to watch it live in a browser window";
 const args = process.argv.slice(2);
 const [input, out] = args.filter((arg) => !arg.startsWith("--"));
 const wide = args.includes("--wide");
@@ -29,7 +30,9 @@ async function browserKit() {
       return createRequire(join(process.cwd(), "package.json"))(name);
     } catch {}
   }
-  console.error("Playwright is not installed. In your project, run `npm install -D playwright` followed by `npx playwright install chromium`.");
+  console.error(
+    "Playwright is not installed. In your project, run `npm install -D playwright` followed by `npx playwright install chromium`.",
+  );
   process.exit(1);
 }
 
@@ -53,7 +56,9 @@ const steps = (meta("unslop-steps") ?? "")
   .map((step) => step.trim())
   .filter(Boolean);
 if (steps.length === 0) {
-  console.error('story.html needs <meta name="unslop-steps" content="Spacing, Color, Type"> listing the steps in order');
+  console.error(
+    'story.html needs <meta name="unslop-steps" content="Spacing, Color, Type"> listing the steps in order',
+  );
   process.exit(1);
 }
 const frameRaw = meta("unslop-frame") ?? "0 0 960";
@@ -76,16 +81,23 @@ const count = (pattern) => html.match(pattern)?.length ?? 0;
 const warn = (text) => console.warn(`warning: ${text}`);
 const swaps = count(/class="(?:[^"]*\s)?swap(?:\s[^"]*)?"/g);
 if (swaps > 8) warn(`${swaps} swaps, use swaps sparingly, only where the words change, at most eight in a story`);
-if (/border-radius\s*:[^;}"]*\b9{3,4}px/i.test(html)) warn("pills: write their radius as half the height, like 23px, not 9999px, or the corner only changes in the last frame");
-if (/\b100vh\b/i.test(html)) warn("the story page renders 1440 wide and at least 900 tall, so do not size things from 100vh");
+if (/border-radius\s*:[^;}"]*\b9{3,4}px/i.test(html))
+  warn(
+    "pills: write their radius as half the height, like 23px, not 9999px, or the corner only changes in the last frame",
+  );
+if (/\b100vh\b/i.test(html))
+  warn("the story page renders 1440 wide and at least 900 tall, so do not size things from 100vh");
 const slops = count(/\sdata-slop\b/g);
 if (slops > 5) warn(`${slops} data-slop marks, at most five, on the clearest examples that sit apart from each other`);
 const radii = count(/\sdata-radius\b/g);
-if (radii && (radii < 2 || radii > 4)) warn(`${radii} data-radius marks, data-radius goes on two to four buttons and cards whose corners change`);
+if (radii && (radii < 2 || radii > 4))
+  warn(`${radii} data-radius marks, data-radius goes on two to four buttons and cards whose corners change`);
 const stacks = new Map();
-for (const [, name] of html.matchAll(/\sdata-gap(?:\s*=\s*"([^"]*)")?/g)) stacks.set(name || "main", (stacks.get(name || "main") ?? 0) + 1);
+for (const [, name] of html.matchAll(/\sdata-gap(?:\s*=\s*"([^"]*)")?/g))
+  stacks.set(name || "main", (stacks.get(name || "main") ?? 0) + 1);
 stacks.forEach((blocks, name) => {
-  if (blocks < 5 || blocks > 7) warn(`data-gap="${name}" has ${blocks} blocks, ${blocks - 1} gaps, aim for four to six measured gaps per stack`);
+  if (blocks < 5 || blocks > 7)
+    warn(`data-gap="${name}" has ${blocks} blocks, ${blocks - 1} gaps, aim for four to six measured gaps per stack`);
 });
 const kindOf = (text) => (/spac/i.test(text) ? "spacing" : /detail|radius|corner/i.test(text) ? "details" : null);
 
@@ -414,13 +426,22 @@ if (!play) {
   mkdirSync(dirname(resolve(out)), { recursive: true });
 }
 
-const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
+const chrome = [
+  process.env.CHROME_PATH,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+].find((path) => path && existsSync(path));
 const { chromium } = await browserKit();
 const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), headless: !play });
 const sleep = (ms) => new Promise((done) => setTimeout(done, Math.max(0, ms)));
 let total = 0;
 try {
-  const page = await browser.newPage(play ? { viewport: { width: Math.round(FRAME.width * VIEW), height: Math.round(FRAME.height * VIEW) } } : { viewport: FRAME, deviceScaleFactor: 2 });
+  const page = await browser.newPage(
+    play
+      ? { viewport: { width: Math.round(FRAME.width * VIEW), height: Math.round(FRAME.height * VIEW) } }
+      : { viewport: FRAME, deviceScaleFactor: 2 },
+  );
   await page.goto(`${base}/__stage.html`, { waitUntil: "networkidle" });
   const frame = page.frames().find((item) => item !== page.mainFrame());
   await frame.waitForLoadState("networkidle");
@@ -431,14 +452,19 @@ try {
       try {
         rules = [...sheet.cssRules];
       } catch {}
-      const walk = (list) => list.forEach((rule) => {
-        if (rule.cssRules) walk([...rule.cssRules]);
-        const value = rule.style && rule.style.fontFamily;
-        if (value) value.split(",").forEach((name) => families.add(name.trim().replace(/^["']|["']$/g, "")));
-      });
+      const walk = (list) =>
+        list.forEach((rule) => {
+          if (rule.cssRules) walk([...rule.cssRules]);
+          const value = rule.style && rule.style.fontFamily;
+          if (value) value.split(",").forEach((name) => families.add(name.trim().replace(/^["']|["']$/g, "")));
+        });
       walk(rules);
     }
-    await Promise.all([...families].flatMap((family) => [400, 500, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 16px "${family}"`).catch(() => null))));
+    await Promise.all(
+      [...families].flatMap((family) =>
+        [400, 500, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 16px "${family}"`).catch(() => null)),
+      ),
+    );
     await document.fonts.ready;
   });
   await frame.addStyleTag({ content: `html { padding: ${padTop}px ${padRight}px 0 ${padLeft}px !important; }` });
@@ -491,7 +517,11 @@ try {
       const now = index / FPS;
       while (next < plan.length && plan[next].time <= now + 1e-6) await plan[next++].run();
       await frame.evaluate((ms) => window.__story.tick(ms), now * 1000);
-      await page.screenshot({ path: join(frames, `f-${String(index).padStart(5, "0")}.jpg`), type: "jpeg", quality: 92 });
+      await page.screenshot({
+        path: join(frames, `f-${String(index).padStart(5, "0")}.jpg`),
+        type: "jpeg",
+        quality: 92,
+      });
     }
   }
 } catch (error) {
@@ -507,7 +537,28 @@ try {
 if (play) process.exit(0);
 
 try {
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(frames, "f-%05d.jpg"), "-vf", `scale=${FRAME.width * 2}:${FRAME.height * 2}:flags=lanczos`, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow", "-movflags", "+faststart", resolve(out)]);
+  execFileSync("ffmpeg", [
+    "-y",
+    "-loglevel",
+    "error",
+    "-framerate",
+    String(FPS),
+    "-i",
+    join(frames, "f-%05d.jpg"),
+    "-vf",
+    `scale=${FRAME.width * 2}:${FRAME.height * 2}:flags=lanczos`,
+    "-c:v",
+    "libx264",
+    "-pix_fmt",
+    "yuv420p",
+    "-crf",
+    "18",
+    "-preset",
+    "slow",
+    "-movflags",
+    "+faststart",
+    resolve(out),
+  ]);
 } finally {
   rmSync(frames, { recursive: true, force: true });
 }

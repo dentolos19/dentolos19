@@ -35,12 +35,12 @@ Most RTL slop is not decoration. It is a left to right screen with the words swa
 
 - Choose a family that was drawn for the script, with real weights, not a Latin family that falls back to a system Arabic font. Pair it with a Latin family from the same design, so mixed lines keep one texture.
 
-| Character | Arabic interface family | Latin partner | Optional display |
-| --- | --- | --- | --- |
-| Precise, technical, calm | IBM Plex Sans Arabic | IBM Plex Sans | IBM Plex Mono for figures |
-| Neutral, everyday | Noto Sans Arabic | Noto Sans | Noto Kufi Arabic for large headlines |
-| Warm, friendly, modern | Readex Pro | Readex Pro | Reem Kufi for the hero headline only |
-| Persian first | Vazirmatn | Vazirmatn | |
+| Character                        | Arabic interface family                                    | Latin partner      | Optional display                                          |
+| -------------------------------- | ---------------------------------------------------------- | ------------------ | --------------------------------------------------------- |
+| Precise, technical, calm         | IBM Plex Sans Arabic                                       | IBM Plex Sans      | IBM Plex Mono for figures                                 |
+| Neutral, everyday                | Noto Sans Arabic                                           | Noto Sans          | Noto Kufi Arabic for large headlines                      |
+| Warm, friendly, modern           | Readex Pro                                                 | Readex Pro         | Reem Kufi for the hero headline only                      |
+| Persian first                    | Vazirmatn                                                  | Vazirmatn          |                                                           |
 | Literary, traditional, religious | Noto Sans Arabic or IBM Plex Sans Arabic for the interface | the matching Latin | Noto Naskh Arabic or Amiri for headlines and reading text |
 
 - Hebrew has its own rules for type, punctuation and copy, in [Hebrew](#hebrew) below. Urdu reading text uses Noto Nastaliq Urdu.
@@ -66,11 +66,11 @@ The direction, icon, mixed text and number rules above hold for Hebrew. Type, pu
 
 ### Type
 
-| Character | Hebrew interface family | Latin partner | Optional display |
-| --- | --- | --- | --- |
-| Precise, technical, calm, or neutral and everyday | Noto Sans Hebrew | Noto Sans | Noto Sans Mono for figures |
-| Warm, friendly, modern | Rubik | Rubik | |
-| Literary, editorial, traditional | Noto Sans Hebrew for the interface | the matching Latin | Frank Ruhl Libre for headlines and reading text |
+| Character                                         | Hebrew interface family            | Latin partner      | Optional display                                |
+| ------------------------------------------------- | ---------------------------------- | ------------------ | ----------------------------------------------- |
+| Precise, technical, calm, or neutral and everyday | Noto Sans Hebrew                   | Noto Sans          | Noto Sans Mono for figures                      |
+| Warm, friendly, modern                            | Rubik                              | Rubik              |                                                 |
+| Literary, editorial, traditional                  | Noto Sans Hebrew for the interface | the matching Latin | Frank Ruhl Libre for headlines and reading text |
 
 - Heebo and Open Sans on every element are the Hebrew equivalent of Inter that nobody chose. Keep them when they are part of a real brand, otherwise pick for the character.
 - Hebrew letters do not join, so tracking does not break words the way it does in Arabic. Still keep letter spacing at 0 on interface text. Hebrew has no capitals, so there are no uppercase tracked labels to fix, and tracking adds nothing.

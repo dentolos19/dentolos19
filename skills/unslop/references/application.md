@@ -2,15 +2,15 @@
 
 Simplify a whole app, so that every screen is clear, quiet, and consistent. This guide removes clutter and fixes structure and behavior. The Interface guide then handles the look: direction, color, type, spacing, icons, and motion.
 
-Every visible element must have a reason to be there. Removing something is usually better than restyling it.
+Every visible element should have a reason to be there. Removing something is usually better than restyling it.
 
 ## Process
 
 1. **Understand It**: Work out who uses the app, and the main task on each screen.
 2. **Audit It**: Look at every screen running, along with its code and shared components. List the problems by page, with the worst first.
-3. **Agree on Big Changes**: Go ahead with small, clearly justified fixes. For a major redesign, show up to three structurally different options with their trade-offs, and wait for the user to choose.
+3. **Choose the Approach**: Decide how far to go, up to a full redesign, and go ahead. Show options first only when the user asks for them.
 4. **Fix It**: Work through the areas below in order. Fix a shared component at its source, then apply the change to every sibling page.
-5. **Style It**: Follow the Interface guide for what is left. Agree on its direction once for the whole app, not per screen.
+5. **Style It**: Follow the Interface guide for what is left. Set its direction once for the whole app, not per screen.
 6. **Simplify Again**: Go through every screen once more, and remove anything that still has no clear purpose.
 7. **Verify It**: Compare screenshots from before and after with the same data and sizes, and use everything that was changed. Check at 1440, 1280, 1024, 768, and 390 pixels wide.
 
@@ -62,10 +62,9 @@ Every visible element must have a reason to be there. Removing something is usua
 
 ## Boundaries
 
-- Keep what the app does, along with its brand, API contracts, database schemas, authentication, and permissions.
-- Ask before removing a feature or information that someone may rely on. Removing repeated or decorative elements does not need approval.
-- Do not hide essential information in a tooltip, or trade accessibility for looks.
-- Do not add a design system, a dependency, decoration, or mock data in real app screens to make the app look premium. Static product previews handled by the Interface guide may use plausible sample data.
+- Keep what the app does, along with its brand, APIs, database, and sign-in. Ask only before removing a feature people rely on.
+- Keep essential information visible, and the app accessible.
+- Prefer what the project already has over a new design system or dependency, and keep mock data out of real app screens.
 - Remove the styles, state, and imports left behind by removed elements, once nothing else uses them.
 
 ## Checklist

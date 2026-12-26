@@ -41,7 +41,7 @@ Read the Conventions skill first. Its references set the layout, naming, and wri
 
 ### Interface
 
-- Use the Unslop skill in polish mode for AI tells and text, and follow `DESIGN.md` when there is one. Skip major redesigns and behavior changes, such as rewriting navigation, modals, or URL state, unless the user asks for them.
+- Use the Unslop skill in polish mode for AI tells and text, and follow `DESIGN.md` when there is one. Leave redesigns and behavior changes for a separate request.
 - Replace one-off components, colors, and spacing with the shared ones.
 - Remove elements that do nothing, such as dead links, placeholder sections, and repeated labels.
 
@@ -51,7 +51,7 @@ Read the Conventions skill first. Its references set the layout, naming, and wri
 
 ## Boundaries
 
-- Confirm that something is unused before removing it. Search for dynamic imports, file-based routes, configuration, scripts, workflows, and other apps in the repository, not only direct imports.
-- Ask before removing a feature users can reach, a public API, or anything tied to stored data. Do not delete or edit applied migrations, environment variables, secrets, or deployed resources.
-- Ask before deleting untracked or ignored files, since Git cannot restore them.
+- Go ahead without asking when Git can restore the change or the file can be generated again.
+- Check that something is unused before removing it, including through dynamic imports, file-based routes, configuration, and scripts.
+- Ask only before removing a feature or API that people use, deleting files that cannot be recovered, or touching applied migrations, stored data, secrets, or deployed resources.
 - Keep licenses, credits, and tests for code that remains.

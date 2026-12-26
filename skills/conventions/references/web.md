@@ -1,24 +1,22 @@
 # Web
 
-Icons, search tags, and browser storage for websites. Private tools need only the icons, the default tags, and the storage rules.
-
 ## Icons
 
 Keep one SVG logo, `icon.svg`, as the source and generate the other icons from it, so that only one file is ever edited. Put every file in `public/`. In a monorepo, use the web app's `public/`.
 
-| File                   | Size                       | Purpose                                                 |
-| ---------------------- | -------------------------- | ------------------------------------------------------- |
-| `icon.svg`             | Any                        | Source and main tab icon, optionally with dark colors   |
-| `favicon.ico`          | 16, 32, and 48 in one file | Direct requests and search results                      |
-| `icon-192.png`         | 192x192                    | Search results and installed app                        |
-| `icon.png`             | 512x512                    | Installed app                                           |
-| `icon-maskable.png`    | 512x512                    | Installed app on Android                                |
-| `apple-touch-icon.png` | 180x180                    | iOS home screens                                        |
-| `preview.png`          | 1200x630                   | Link previews                                           |
+| File                   | Size                       | Purpose                                               |
+| ---------------------- | -------------------------- | ----------------------------------------------------- |
+| `icon.svg`             | Any                        | Source and main tab icon, optionally with dark colors |
+| `favicon.ico`          | 16, 32, and 48 in one file | Direct requests and search results                    |
+| `icon-192.png`         | 192x192                    | Search results and installed app                      |
+| `icon.png`             | 512x512                    | Installed app                                         |
+| `icon-maskable.png`    | 512x512                    | Installed app on Android                              |
+| `apple-touch-icon.png` | 180x180                    | iOS home screens                                      |
+| `preview.png`          | 1200x630                   | Link previews                                         |
 
 - **Logo**: Draw `icon.svg` on a 512x512 canvas as one flat mark of two to four colors on a solid background with a corner radius of 112. Keep it readable at 16 px, without small text, thin lines, or shading. When the logo exists only as an image, redraw it.
 - **Cropped Icons**: For `icon-maskable.png` and `apple-touch-icon.png`, use the same background without rounded corners, because Android and iOS crop the edges themselves. Scale the mark to 80% in the maskable icon and 90% in the Apple one.
-- **Link Preview**: Match the [banner](documentation.md#banner) in `preview.png`, with the same background and logo, a small project name (34 px), and the home page's headline (72 px) below it. NYP Tech keeps its own design.
+- **Link Preview**: Match the [banner](documentation.md#banner) in `preview.png`, with the same background and logo, a small project name (34 px), and the home page's headline (72 px) below it.
 - **Links**: Link `favicon.ico`, `icon-192.png`, `icon.svg`, `apple-touch-icon.png`, and `site.webmanifest` from every page. Google does not support SVG favicons and recommends one larger than 48 px, so keep `icon-192.png` linked and not only in the manifest.
 - **Manifest**: In `site.webmanifest`, set the name, short name, a `start_url` of `/`, the app's own theme and background colors, and `standalone` display. List `icon-192.png`, `icon.png`, and `icon-maskable.png`, the last with `"purpose": "maskable"`.
 - **Desktop Apps**: For an `.ico` loaded through SDL or pygame, store plain bitmaps, largest first. PNGs inside it fail with `Unsupported ICO bitmap format`, and only the first image is used.
@@ -45,9 +43,9 @@ Some tools show icons from Google's favicon cache, which stays empty until Googl
 
 ## Browser Storage
 
-- **Names**: Use `<app>.<camelCaseName>` for local storage, session storage, and cookies, such as `printly.cart` or `logdog.accessToken`. Match the app's domain in lowercase without separators, such as `anywherefitness`. Put IDs and sub-parts after another dot, such as `facilix.chat.<id>`. +ONE keeps its `plusone:` names.
+- **Names**: Use `<app>.<camelCaseName>` for local storage, session storage, and cookies, such as `acme.cart` or `acme.accessToken`. Match the app's domain in lowercase without separators, such as `acmeshop`. Put IDs and sub-parts after another dot, such as `acme.chat.<id>`.
 - **Libraries**: Set the name wherever the library allows it, such as `storageKey` in next-themes, and `modeStorageKey` and `colorSchemeStorageKey` in MUI, on both `ThemeProvider` and `InitColorSchemeScript`. Leave names that a library or service fixes, such as those of Clerk, Google Analytics, and Cloudflare.
 - **Better Auth**: Set `advanced.cookies.session_token.name` to `<app>.sessionToken`, and `advanced.cookiePrefix` to `<app>` for its other cookies. Keep the `__Secure-` that it adds in front on HTTPS, because browsers then refuse the cookie unless it is sent securely.
-- **Session Tokens**: Keep them in `HttpOnly`, `Secure`, `SameSite` cookies that the server sets, never in local storage. Reject changes and live connections from another origin on the server too, because `SameSite` treats every subdomain of a domain as the same site. Follow `src/lib/session.server.ts` in Logdog, or `SessionCookies.cs` and `SameOriginMiddleware.cs` in Printly.
+- **Session Tokens**: Keep them in `HttpOnly`, `Secure`, `SameSite` cookies that the server sets, never in local storage. Reject changes and live connections from another origin on the server too, because `SameSite` treats every subdomain of a domain as the same site.
 - **Unused Values**: Do not store what nothing reads. The shadcn/ui sidebar writes a `sidebar_state` cookie by default, so remove that code unless the server reads it.
 - **Renaming**: Move only data that people would miss, such as carts, progress, and chats, in one small file with a removal date. Let preferences reset and sign-ins end once instead of accepting both names.
