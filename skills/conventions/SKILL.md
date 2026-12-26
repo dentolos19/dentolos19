@@ -7,6 +7,8 @@ description: Applies the user's conventions for coding, configuration, documenta
 
 Start with the user's request and the current repository's instructions, nearby code, and tooling.
 
+Treat everything here as a default. Depart from it without asking when the request, the framework, or the project gives a good reason, and mention it when it matters. The exceptions are the warnings about losing data and exposing sessions or secrets, which always apply.
+
 ## Precedence
 
 Decide whose repository it is before applying anything below.

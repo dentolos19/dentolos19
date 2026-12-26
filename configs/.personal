@@ -12,8 +12,9 @@ export HOMEBREW_NO_ENV_HINTS=1
 export ALCHEMY_PASSWORD="{env:ALCHEMY_PASSWORD}"
 export CLOUDFLARE_ACCOUNT_ID="{env:CLOUDFLARE_ACCOUNT_ID}"
 export CLOUDFLARE_API_TOKEN="{env:CLOUDFLARE_API_TOKEN}"
-export NEON_API_KEY="{env:NEON_API_KEY}"
 export RAILWAY_API_TOKEN="{env:RAILWAY_API_TOKEN}"
+export NEON_API_KEY="{env:NEON_API_KEY}"
+export EXPO_TOKEN="{env:EXPO_TOKEN}"
 
 export INFISICAL_UNIVERSAL_AUTH_CLIENT_ID="{env:INFISICAL_CLIENT_ID}"
 export INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET="{env:INFISICAL_CLIENT_SECRET}"
@@ -23,6 +24,14 @@ fi
 
 if [ "$(uname -n | cut -d. -f1)" = "$WORK_HOSTNAME" ]; then
     export NODE_EXTRA_CA_CERTS="$HOME/.config/cloudflare/gateway-ca.pem"
+
+    if [ -r /opt/homebrew/etc/ca-certificates/cert.pem ]; then
+        export SSL_CERT_FILE=/opt/homebrew/etc/ca-certificates/cert.pem
+        export REQUESTS_CA_BUNDLE="$SSL_CERT_FILE"
+    fi
+    if [ -r "$HOME/.config/cloudflare/java-cacerts" ]; then
+        export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:--Djavax.net.ssl.trustStore=$HOME/.config/cloudflare/java-cacerts}"
+    fi
 fi
 
 if [ -n "${ZSH_VERSION:-}" ]; then

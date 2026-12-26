@@ -3,7 +3,8 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync,
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const usage = "usage: node snapshot.mjs <url or local file> <out.html> [pass label] [--dark | --light] [--width 1440] [--height 810]";
+const usage =
+  "usage: node snapshot.mjs <url or local file> <out.html> [pass label] [--dark | --light] [--width 1440] [--height 810]";
 const args = process.argv.slice(2);
 const positionals = [];
 let width = 1440;
@@ -57,7 +58,9 @@ async function browserKit() {
       return createRequire(join(process.cwd(), "package.json"))(name);
     } catch {}
   }
-  console.error("Playwright is not installed. In your project, run `npm install -D playwright` followed by `npx playwright install chromium`.");
+  console.error(
+    "Playwright is not installed. In your project, run `npm install -D playwright` followed by `npx playwright install chromium`.",
+  );
   process.exit(1);
 }
 
@@ -66,11 +69,19 @@ const insideDirectory = (root, path) => {
   return subpath !== ".." && !subpath.startsWith(`..${sep}`) && !isAbsolute(subpath);
 };
 
-const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
+const chrome = [
+  process.env.CHROME_PATH,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+].find((path) => path && existsSync(path));
 const { chromium } = await browserKit();
 const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
 try {
-  const page = await browser.newPage({ viewport: { width: Number(width), height: Number(height) }, colorScheme: scheme });
+  const page = await browser.newPage({
+    viewport: { width: Number(width), height: Number(height) },
+    colorScheme: scheme,
+  });
   await page.goto(target, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
@@ -103,7 +114,9 @@ try {
   if (source.protocol === "file:" && !source.hostname && new URL(page.url()).href.split("#")[0] === source.href) {
     const directory = dirname(fileURLToPath(source));
     const root = realpathSync(directory);
-    const hrefs = await page.locator(stylesheetLinks).evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const hrefs = await page
+      .locator(stylesheetLinks)
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
     for (const href of hrefs) {
       try {
         const resource = new URL(href, source);
@@ -120,129 +133,138 @@ try {
       } catch {}
     }
   }
-  const html = await page.evaluate(async ([label, scheme, fileStyles, stylesheetLinks]) => {
-    const LIMIT = 3_000_000;
-    const absolute = (value, base = location.href) => {
-      try {
-        return new URL(value, base).href;
-      } catch {
-        return value;
-      }
-    };
-    const inlined = new Map();
-    const inline = async (href) => {
-      if (!href || href.startsWith("data:")) return href;
-      if (!inlined.has(href)) {
-        inlined.set(
-          href,
-          fetch(href)
-            .then((response) => (response.ok ? response.blob() : null))
-            .then((blob) =>
-              blob && blob.size < LIMIT
-                ? new Promise((done) => {
-                    const reader = new FileReader();
-                    reader.onload = () => done(reader.result);
-                    reader.readAsDataURL(blob);
-                  })
-                : href,
-            )
-            .catch(() => href),
-        );
-      }
-      return inlined.get(href);
-    };
-    const urls = async (css, base) => {
-      const found = [...css.matchAll(/url\((['"]?)(?!data:)([^)'"]+)\1\)/g)];
-      let result = css;
-      for (const [whole, , value] of found) {
-        if (/^(#|%23)/.test(value.trim())) continue;
-        const data = await inline(absolute(value.trim(), base));
-        result = result.split(whole).join(`url("${data}")`);
-      }
-      return result;
-    };
-
-    const isHttp = (href) => /^https?:\/\//i.test(href);
-    const css = [];
-    const unreadable = new Set();
-    for (const sheet of document.styleSheets) {
-      const owner = sheet.ownerNode;
-      let text = "";
-      let base = location.href;
-      if (sheet.href) {
-        base = sheet.href;
-        if (Object.hasOwn(fileStyles, base)) {
-          text = fileStyles[base];
-        } else if (isHttp(base)) {
-          text = await fetch(base).then((response) => (response.ok ? response.text() : "")).catch(() => "");
-        } else {
-          continue;
-        }
-      } else if (owner && owner.textContent.trim()) {
-        text = owner.textContent;
-      }
-      if (!text && (!sheet.href || isHttp(base))) {
+  const html = await page.evaluate(
+    async ([label, scheme, fileStyles, stylesheetLinks]) => {
+      const LIMIT = 3_000_000;
+      const absolute = (value, base = location.href) => {
         try {
-          text = [...sheet.cssRules].map((rule) => rule.cssText).join("\n");
-        } catch {}
-      }
-      // Nothing could be read for this sheet (e.g. a cross-origin sheet
-      // whose fetch is CORS-blocked and whose rules are unreadable): keep
-      // its <link> in the snapshot instead of silently dropping the styles.
-      if (!text && sheet.href) unreadable.add(sheet.href);
-      const media = sheet.media && sheet.media.mediaText;
-      css.push(media && media !== "all" ? `@media ${media} {\n${text}\n}` : text);
-      css[css.length - 1] = await urls(css[css.length - 1], base);
-    }
+          return new URL(value, base).href;
+        } catch {
+          return value;
+        }
+      };
+      const inlined = new Map();
+      const inline = async (href) => {
+        if (!href || href.startsWith("data:")) return href;
+        if (!inlined.has(href)) {
+          inlined.set(
+            href,
+            fetch(href)
+              .then((response) => (response.ok ? response.blob() : null))
+              .then((blob) =>
+                blob && blob.size < LIMIT
+                  ? new Promise((done) => {
+                      const reader = new FileReader();
+                      reader.onload = () => done(reader.result);
+                      reader.readAsDataURL(blob);
+                    })
+                  : href,
+              )
+              .catch(() => href),
+          );
+        }
+        return inlined.get(href);
+      };
+      const urls = async (css, base) => {
+        const found = [...css.matchAll(/url\((['"]?)(?!data:)([^)'"]+)\1\)/g)];
+        let result = css;
+        for (const [whole, , value] of found) {
+          if (/^(#|%23)/.test(value.trim())) continue;
+          const data = await inline(absolute(value.trim(), base));
+          result = result.split(whole).join(`url("${data}")`);
+        }
+        return result;
+      };
 
-    const copy = document.documentElement.cloneNode(true);
-    // Freeze the browser's selected image before removing responsive markup.
-    const images = document.querySelectorAll("img");
-    copy.querySelectorAll("img").forEach((node, index) => {
-      const selected = images[index].currentSrc;
-      if (selected) node.setAttribute("src", selected);
-    });
-    copy.querySelectorAll("script, noscript, link[rel='preload'], link[rel='modulepreload'], style").forEach((node) => node.remove());
-    // Keep links to permitted sheets whose styles could not be inlined.
-    copy.querySelectorAll(stylesheetLinks).forEach((node) => {
-      const href = node.href;
-      if (unreadable.has(href)) node.setAttribute("href", href);
-      else node.remove();
-    });
-    copy.querySelectorAll("[srcset]").forEach((node) => node.removeAttribute("srcset"));
-    copy.querySelectorAll("source").forEach((node) => node.remove());
-    copy.querySelectorAll("[loading]").forEach((node) => node.removeAttribute("loading"));
-    for (const node of copy.querySelectorAll("img[src], video[poster], image")) {
-      const attr = node.tagName === "VIDEO" ? "poster" : node.tagName.toLowerCase() === "image" ? "href" : "src";
-      const value = node.getAttribute(attr);
-      if (value) node.setAttribute(attr, await inline(absolute(value)));
-    }
-    copy.querySelectorAll("a[href]").forEach((node) => node.setAttribute("href", absolute(node.getAttribute("href"))));
-    for (const node of copy.querySelectorAll("[style*='url(']")) {
-      node.setAttribute("style", await urls(node.getAttribute("style"), location.href));
-    }
-    const style = document.createElement("style");
-    let text = css.join("\n");
-    if (scheme === "dark" || scheme === "light") {
-      const other = scheme === "dark" ? "light" : "dark";
-      text = text
-        .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${scheme}`, "g"), "min-width: 0px")
-        .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${other}`, "g"), "max-width: 0px");
-      const meta = document.createElement("meta");
-      meta.name = "color-scheme";
-      meta.content = scheme;
-      copy.querySelector("head").prepend(meta);
-    }
-    style.textContent = text;
-    copy.querySelector("head").appendChild(style);
-    if (label) {
-      const meta = document.createElement("meta");
-      meta.name = "unslop-pass";
-      meta.content = label;
-      copy.querySelector("head").prepend(meta);
-    }
-    return "<!doctype html>\n" + copy.outerHTML;
-  }, [label ?? "", scheme, fileStyles, stylesheetLinks]);
+      const isHttp = (href) => /^https?:\/\//i.test(href);
+      const css = [];
+      const unreadable = new Set();
+      for (const sheet of document.styleSheets) {
+        const owner = sheet.ownerNode;
+        let text = "";
+        let base = location.href;
+        if (sheet.href) {
+          base = sheet.href;
+          if (Object.hasOwn(fileStyles, base)) {
+            text = fileStyles[base];
+          } else if (isHttp(base)) {
+            text = await fetch(base)
+              .then((response) => (response.ok ? response.text() : ""))
+              .catch(() => "");
+          } else {
+            continue;
+          }
+        } else if (owner && owner.textContent.trim()) {
+          text = owner.textContent;
+        }
+        if (!text && (!sheet.href || isHttp(base))) {
+          try {
+            text = [...sheet.cssRules].map((rule) => rule.cssText).join("\n");
+          } catch {}
+        }
+        // Nothing could be read for this sheet (e.g. a cross-origin sheet
+        // whose fetch is CORS-blocked and whose rules are unreadable): keep
+        // its <link> in the snapshot instead of silently dropping the styles.
+        if (!text && sheet.href) unreadable.add(sheet.href);
+        const media = sheet.media && sheet.media.mediaText;
+        css.push(media && media !== "all" ? `@media ${media} {\n${text}\n}` : text);
+        css[css.length - 1] = await urls(css[css.length - 1], base);
+      }
+
+      const copy = document.documentElement.cloneNode(true);
+      // Freeze the browser's selected image before removing responsive markup.
+      const images = document.querySelectorAll("img");
+      copy.querySelectorAll("img").forEach((node, index) => {
+        const selected = images[index].currentSrc;
+        if (selected) node.setAttribute("src", selected);
+      });
+      copy
+        .querySelectorAll("script, noscript, link[rel='preload'], link[rel='modulepreload'], style")
+        .forEach((node) => node.remove());
+      // Keep links to permitted sheets whose styles could not be inlined.
+      copy.querySelectorAll(stylesheetLinks).forEach((node) => {
+        const href = node.href;
+        if (unreadable.has(href)) node.setAttribute("href", href);
+        else node.remove();
+      });
+      copy.querySelectorAll("[srcset]").forEach((node) => node.removeAttribute("srcset"));
+      copy.querySelectorAll("source").forEach((node) => node.remove());
+      copy.querySelectorAll("[loading]").forEach((node) => node.removeAttribute("loading"));
+      for (const node of copy.querySelectorAll("img[src], video[poster], image")) {
+        const attr = node.tagName === "VIDEO" ? "poster" : node.tagName.toLowerCase() === "image" ? "href" : "src";
+        const value = node.getAttribute(attr);
+        if (value) node.setAttribute(attr, await inline(absolute(value)));
+      }
+      copy
+        .querySelectorAll("a[href]")
+        .forEach((node) => node.setAttribute("href", absolute(node.getAttribute("href"))));
+      for (const node of copy.querySelectorAll("[style*='url(']")) {
+        node.setAttribute("style", await urls(node.getAttribute("style"), location.href));
+      }
+      const style = document.createElement("style");
+      let text = css.join("\n");
+      if (scheme === "dark" || scheme === "light") {
+        const other = scheme === "dark" ? "light" : "dark";
+        text = text
+          .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${scheme}`, "g"), "min-width: 0px")
+          .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${other}`, "g"), "max-width: 0px");
+        const meta = document.createElement("meta");
+        meta.name = "color-scheme";
+        meta.content = scheme;
+        copy.querySelector("head").prepend(meta);
+      }
+      style.textContent = text;
+      copy.querySelector("head").appendChild(style);
+      if (label) {
+        const meta = document.createElement("meta");
+        meta.name = "unslop-pass";
+        meta.content = label;
+        copy.querySelector("head").prepend(meta);
+      }
+      return "<!doctype html>\n" + copy.outerHTML;
+    },
+    [label ?? "", scheme, fileStyles, stylesheetLinks],
+  );
   mkdirSync(dirname(resolve(out)), { recursive: true });
   writeFileSync(resolve(out), html);
   await page.evaluate(() => window.scrollTo(0, 0));

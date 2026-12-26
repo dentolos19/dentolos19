@@ -130,3 +130,6 @@ Do not nest files in a folder that repeats the app's or package's name. In `apps
 ## Editor
 
 - In `.vscode/`, add a `Setup` task in `tasks.json` that runs `just setup` and a launch configuration in `launch.json` that runs `just start` with `Setup` as its `preLaunchTask`.
+- When the project serves a local URL, add a `serverReadyAction` to that launch configuration, with `openExternally` as its `action` and `%s` as its `uriFormat`, so that the main app opens in the browser once it is ready. Leave it out for projects with no local URL, such as desktop apps, extensions, and libraries.
+  - **Alchemy**: Set `pattern` to match the main app's key in the stack output, such as `url: '(https?://localhost:[0-9]+)'`. When the stack returns several apps, use the main app's own key instead of `url`.
+  - **Vite (Without Alchemy)**: Set `pattern` to `Local:\\s+(https?://localhost:[0-9]+)`.
