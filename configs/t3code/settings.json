@@ -3,11 +3,9 @@
   "idleCompaction": "onReturn",
   "autoResumeLimitedThreads": true,
   "backgroundCompactionEnabled": true,
-  "promptSuggestionsEnabled": true,
   "agentFeedback": {
     "mode": "auto"
   },
-  "mcpGatewayEnabled": true,
   "requireConnectDeviceApproval": true,
   "defaultProjectScripts": [
     {
@@ -66,10 +64,6 @@
     {
       "provider": "codex",
       "model": "gpt-6.3-astra"
-    },
-    {
-      "provider": "claudeAgent",
-      "model": "claude-fable-5-2"
     },
     {
       "provider": "antigravity",

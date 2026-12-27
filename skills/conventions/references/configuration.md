@@ -73,5 +73,5 @@ Name every resource explicitly instead of using Alchemy's generated names. Deriv
 
 ## Schedules
 
-- Write cron expressions in UTC using three-letter lowercase day names (such as `sat`).
-- Run weekly checks on Saturday at `00:00 UTC` (`0 0 * * sat`), daily jobs at `00:00 UTC` (`0 0 * * *`), backups at `19:00 UTC` (`0 19 * * *`, 3:00 AM Singapore time), and faster jobs on the hour (`0 * * * *`) or every 5 minutes (`*/5 * * * *`).
+- Write cron expressions in UTC, using three-letter lowercase day names (such as `sat`) instead of numbers.
+- Run daily jobs, including backups, at `00:00 UTC` (`0 0 * * *`), weekly jobs on Saturday at `00:00 UTC` (`0 0 * * sat`), and faster jobs on the hour (`0 * * * *`) or every 5 minutes (`*/5 * * * *`).

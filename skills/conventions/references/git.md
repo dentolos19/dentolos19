@@ -16,7 +16,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e
 Follow [Conventional Branch](https://conventionalbranch.org/) when creating a branch, with additional types.
 
 - Name it `<type>/<description>`, such as `feature/add-login-page` or `fix/issue-25-header-overlap`. Include the issue number when there is one.
-- Use `feature` for new features, `fix` for bug fixes, `security` for security fixes, `hotfix` for other urgent fixes, `release` for preparing a release (`release/v1.2.0`), and `chore` for everything else.
+- Use `feature` for new features, `fix` for bug fixes, `security` for security fixes, `hotfix` for other urgent fixes, `prepare` for preparing a release (`prepare/v1.2.0`), and `chore` for everything else.
 - Use only lowercase letters, numbers, and single hyphens between words. Use dots only in version numbers.
 - Keep `main` as the trunk branch, without a prefix.
 
@@ -87,7 +87,7 @@ Closes #<number>
 
 ## Releases
 
-- Tag each release `vX.Y.Z` and title it `Release X.Y.Z`.
+- Tag each release `release/vX.Y.Z` and title it `Release X.Y.Z`. Milestone tags, such as `submission` or `iteration/<name>`, sit alongside release tags.
 - Add an optional intro line above `## 🎉 What's Changed` to thank contributors or warn about a big update.
 - Start each bullet with a past-tense verb (`Added`, `Fixed`, `Updated`), wrap code names in backticks, and reference issue or PR numbers in parentheses like `(#25)`.
 - Include `### ⚠️ Breaking Changes` only when there are breaking changes.
@@ -108,7 +108,7 @@ Closes #<number>
 
 - <What broke and how to migrate.>
 
-**Full Changelog**: https://github.com/<owner>/<repo>/compare/vOLD...vNEW
+**Full Changelog**: https://github.com/<owner>/<repo>/compare/release/vOLD...release/vNEW
 ```
 
 ## GitHub
