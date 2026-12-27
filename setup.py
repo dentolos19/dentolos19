@@ -98,13 +98,14 @@ AGENT_SKILLS = {
     "composiohq/composio": ("composio",),
     "dietrichgebert/ponytail": ("ponytail",),
     "effect-ts/skills": ("effect-ts",),
-    "getsentry/skills": ("security-review",),
+    "getsentry/skills": ("gha-security-review", "security-review"),
     "https://github.com/trycua/cua/tree/main/libs/cua-driver/rust/Skills": ("cua-driver",),
     "infisical/ai-skills": ("infisical-api", "infisical-setup"),
     "mattpocock/skills": ("grill-me", "grilling"),
     "microsoft/playwright-cli": ("playwright-cli",),
     "ronykax/skills": ("draw-icons",),
     "shadcn-ui/ui": ("shadcn",),
+    "trailofbits/skills": ("sharp-edges",),
 }
 
 ### Utilities ###
