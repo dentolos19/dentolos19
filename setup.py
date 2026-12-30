@@ -69,6 +69,7 @@ BREW_PACKAGES = (
     "gh",
     "git-lfs",
     "gitkraken-cli",
+    "jq",
     "just-lsp",
     "just",
     "node",
@@ -81,6 +82,8 @@ BREW_PACKAGES = (
 HOMEBREW_INSTALL = "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
 COMPOSIO_INSTALL = "https://composio.dev/install"
 CUA_INSTALL = "https://cua.ai/driver/install.sh"
+BLOOD_INSTALL = "https://blood-lang.org/install.sh"
+BLOODSHOT_INSTALL = "https://anoma.ly/release/bloodshot/cli/stable/install"
 
 BREW_PATHS = {
     "Linux": (Path("/home/linuxbrew/.linuxbrew/bin/brew"),),
@@ -92,6 +95,8 @@ SKILL_AGENT_NAMES = {"Antigravity CLI", "Claude Code", "Codex", "OpenCode"}
 
 AGENT_SKILLS = {
     "addyosmani/agent-skills": ("security-and-hardening",),
+    "anomalyco/blood": ("blood",),
+    "anomalyco/bloodshot": ("bloodshot",),
     "anthropics/skills": ("canvas-design", "frontend-design"),
     "better-auth/skills": ("better-auth-security-best-practices",),
     "cloudflare/security-audit-skill": ("security-audit",),
@@ -355,6 +360,21 @@ def install_packages():
         else:
             run_script(CUA_INSTALL, env=env)
 
+    def install_blood():
+        print_message("Installing Blood...", indent_size=2)
+
+        blood_bin = Path.home() / ".blood" / "bin"
+        if str(blood_bin) not in os.environ.get("PATH", "").split(os.pathsep):
+            os.environ["PATH"] = f"{blood_bin}{os.pathsep}{os.environ.get('PATH', '')}"
+        if not shutil.which("blood"):
+            run_script(BLOOD_INSTALL, shell="sh", env={})
+
+    def install_bloodshot():
+        print_message("Installing Bloodshot...", indent_size=2)
+
+        if not shutil.which("bloodshot"):
+            run_script(BLOODSHOT_INSTALL, shell="sh", env={})
+
     def install_blender():
         print_message("Installing Blender MCP...", indent_size=2)
 
@@ -374,6 +394,8 @@ def install_packages():
     install_bun()
     install_composio()
     install_cua()
+    install_blood()
+    install_bloodshot()
     install_blender()
 
     print_message("Packages installed successfully!", indent_size=2, color=SUCCESS_COLOR)
@@ -638,6 +660,22 @@ def update_tools():
 
         run_command([bun, "update", "--global", "--latest"])
 
+    def update_blood():
+        print_message("Updating Blood...", indent_size=2)
+
+        blood = shutil.which("blood")
+        if not blood:
+            raise OSError("Blood is not available after installation.")
+
+        run_command([blood, "update"])
+
+    def update_bloodshot():
+        # Bloodshot refuses to update a copy that a package manager installed.
+        bloodshot = Path.home() / ".local" / "bin" / "bloodshot"
+        if bloodshot.is_file():
+            print_message("Updating Bloodshot...", indent_size=2)
+            run_command([str(bloodshot), "update"])
+
     def update_skills():
         print_message("Updating skills...", indent_size=2)
 
@@ -651,6 +689,8 @@ def update_tools():
 
     update_brew()
     update_bun()
+    update_blood()
+    update_bloodshot()
     update_skills()
 
     print_message("Tools updated successfully!", indent_size=2, color=SUCCESS_COLOR)

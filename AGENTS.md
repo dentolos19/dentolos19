@@ -13,6 +13,7 @@ Use Denizen's MCP server as the memory that all of my agents share: search it wi
 - Use the Composio CLI and skills for additional context and integrations, including Notion.
 - Use Context7 to supplement libraries' documentation and skills. You can also search with this.
 - When managing environment variables, update the secrets in Infisical through the CLI.
+- When producing films, use Bloodshot skill to make it with the Blood language.
 - For testing purposes, use a headless Playwright browser. If a human is required, use the built-in browser.
 - In T3 Code, use Cua Driver to use user's computer/browser sessions. For other harnesses, use your native computer/browser use.
 - Always run `just check` and/or `bun fmt` (regardless of project) after making your final changes, so that the content is formatted and checked.
