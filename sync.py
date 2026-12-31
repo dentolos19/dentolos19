@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 from collections import defaultdict
 from collections.abc import Callable, MutableMapping
 from dataclasses import dataclass, field
@@ -52,34 +53,7 @@ SKILL_PATHS = (
     HOME_PATH / ".gemini" / "config" / "skills",
 )
 
-IGNORED_FILES = {".DS_Store", "Desktop.ini", "Thumbs.db", "__pycache__"}
-
-# Machine, account, plugin, and runtime state. These are never pulled, removed, or listed.
-LOCAL_SETTINGS = {
-    "antigravity/config.json": (
-        "plugins",
-        "sidecars",
-        "userSettings.orchestrator*",
-        "userSettings.*Migrat*",
-        "userSettings.remoteControlHostname",
-    ),
-    "antigravity/settings.json": ("trustedWorkspaces",),
-    # This is ~/.claude.json, where everything except mcpServers is Claude Code's own state.
-    "claude/mcp.json": ("[!m]*", "m[!c]*", "mcp[!S]*"),
-    "claude/settings.json": ("enabledPlugins", "extraKnownMarketplaces"),
-    "codex/config.toml": ("hooks", "marketplaces", "plugins", "projects", "tui"),
-    "gitkraken/*": ("*",),
-    "t3code/*": (
-        "*At",
-        "*Completed",
-        "*Dismissed",
-        "*Migrated",
-        "environmentName",
-        "projectSettings*",
-        "voiceMicrophones",
-        "worktreesDirectory",
-    ),
-}
+IGNORED_FILES = set(setup.SETTINGS["sync"]["ignoredFiles"])
 
 PLACEHOLDER = re.compile(r"\{env:([^}]+)\}")
 SECRET_NAME = re.compile(r"api_?key|token|secret|password|credential|authorization|bearer", re.IGNORECASE)
@@ -293,6 +267,13 @@ def write_file(path: Path, content: str | bytes, *, private: bool = False):
 ### Comparison ###
 
 
+def read_source(source: str):
+    # The MCP servers moved to T3 Code, so the mcp.json files are gone. Reading them as empty lets a sync remove the old
+    # servers from machines that still have them.
+    path = setup.CONFIG_PATH / source
+    return parse(source, path.read_bytes()) if path.is_file() else {}
+
+
 def get_targets():
     config_path = HOME_PATH / ".config"
     desktop_path = (
@@ -338,9 +319,15 @@ def get_userdata_path():
 
 
 def is_local(source: str, setting: str):
+    """
+    Check for machine, account, plugin, and runtime state, which is never pulled, removed, or listed.
+
+    The patterns for claude/mcp.json match everything except mcpServers, because the rest of ~/.claude.json is Claude
+    Code's own state.
+    """
     return any(
         fnmatch(setting, pattern)
-        for source_pattern, patterns in LOCAL_SETTINGS.items()
+        for source_pattern, patterns in setup.SETTINGS["sync"]["localSettings"].items()
         if fnmatch(source, source_pattern)
         for pattern in patterns
     )
@@ -348,7 +335,7 @@ def is_local(source: str, setting: str):
 
 def compare_target(target: Target, managed: list, plan: Plan, history: History, secrets: dict[str, str], prefer: str):
     source_path = f"configs/{target.source}"
-    source = parse(source_path, (setup.SCRIPT_PATH / source_path).read_bytes())
+    source = read_source(target.source)
     live = parse(source_path, target.live.read_bytes()) if target.live.is_file() else {}
     base_content = history.base(source_path)
     base = parse(source_path, base_content) if base_content is not None else {}
@@ -461,7 +448,7 @@ def compare_text_files(plan: Plan, history: History, secrets: dict[str, str], pr
         ("configs/git/.gitconfig", HOME_PATH / ".gitconfig"),
         ("configs/git/allowed_signers", git_path / "allowed_signers"),
     ]
-    if platform.node().split(".")[0] == setup.WORK_HOSTNAME:
+    if platform.node().split(".")[0] == setup.SETTINGS["workHostname"]:
         files.append(("configs/git/.gitconfig.work", git_path / "work.gitconfig"))
 
     for source, live_path in files:
@@ -606,8 +593,7 @@ def create_plan(secrets: dict[str, str], prefer: str):
         managed = []
         for other in targets:
             if other.live == target.live:
-                document = parse(other.source, (setup.CONFIG_PATH / other.source).read_bytes())
-                managed.append(get_value(document, other.prefix))
+                managed.append(get_value(read_source(other.source), other.prefix))
         compare_target(target, managed, plan, history, secrets, prefer)
 
     compare_text_files(plan, history, secrets, prefer)
@@ -628,18 +614,11 @@ def apply_plan(plan: Plan):
         action()
 
     if plan.applied:
-        # setup.py prints every step, so only its warnings are kept.
-        print_message = setup.print_message
-
-        def print_warning(message: str, *, indent_size: int = 0, stream=sys.stdout, color=None):
-            if color == setup.WARNING_COLOR:
-                print_message(message, indent_size=indent_size, stream=stream, color=color)
-
-        setup.print_message = print_warning
+        setup.Output.quiet = True
         try:
             setup.install_configurations()
         finally:
-            setup.print_message = print_message
+            setup.Output.quiet = False
 
     for action in plan.remove_actions:
         action()
@@ -656,11 +635,22 @@ def save_state(plan: Plan):
     write_file(LOCAL_PATH, json.dumps(plan.local, indent=2) + "\n", private=True)
 
 
-def print_section(title: str, entries: list[str], *, color: str | None = None):
-    if entries:
-        setup.print_message(title, indent_size=2, color=color)
-        for entry in entries:
-            setup.print_message(entry.replace(str(HOME_PATH), "~"), indent_size=4, color=setup.MUTED_COLOR)
+def print_section(title: str, symbol: str, entries: list[str], *, color: str):
+    # Entries look like "file: setting" or "skills/name in folder", so the ones with the same start share a line.
+    groups = defaultdict(list)
+    for entry in entries:
+        name, _, detail = entry.replace(str(HOME_PATH), "~").replace(" in ~", ": ~", 1).partition(": ")
+        groups[name].append(detail)
+
+    if groups:
+        setup.print_heading(title)
+    indent = " " * (setup.STEP_WIDTH + 5)
+    for name, details in groups.items():
+        width = max(shutil.get_terminal_size().columns - len(indent), 30)
+        lines = textwrap.wrap(", ".join(details), width, break_long_words=False, break_on_hyphens=False)
+        print(f"  {setup.style(symbol, color)} {name.ljust(setup.STEP_WIDTH)}", end=" " if lines else "\n")
+        if lines:
+            print(setup.style(f"\n{indent}".join(lines), setup.MUTED_COLOR))
 
 
 async def main():
@@ -670,47 +660,56 @@ async def main():
     arguments = parser.parse_args()
 
     if platform.system() not in {"Linux", "Darwin"}:
-        setup.print_message("This script supports Linux and macOS only.", stream=sys.stderr, color=setup.ERROR_COLOR)
+        setup.print_result("failed", "This script supports Linux and macOS only.", stream=sys.stderr)
         return 1
 
-    setup.print_message("Checking configurations..." if arguments.check else "Syncing configurations...")
     binaries = (HOME_PATH / ".local" / "bin", HOME_PATH / ".bun" / "bin")
     os.environ["PATH"] = os.pathsep.join([*map(str, binaries), os.environ.get("PATH", "")])
 
     try:
+        setup.print_heading("Check" if arguments.check else "Sync")
         environment = dict(os.environ)
-        await setup.load_environment()
+        with setup.show_step("1Password", "loading secrets", "secrets loaded"):
+            await setup.load_environment()
         secrets = {name: value for name, value in os.environ.items() if environment.get(name) != value}
-        plan = create_plan(secrets, arguments.prefer)
+        with setup.show_step("Configurations", "comparing", "compared"):
+            plan = create_plan(secrets, arguments.prefer)
 
         known = json.loads(LOCAL_PATH.read_text(encoding="utf-8")) if LOCAL_PATH.is_file() else None
         unknown = [] if known is None else [name for name, value in plan.local.items() if known.get(name) != value]
 
         if plan.conflicts:
-            print_section("Needs your decision:", plan.conflicts, color=setup.WARNING_COLOR)
-            setup.print_message(
-                "Nothing was changed. Fix these, or run again with --prefer repo or --prefer live.",
-                indent_size=2,
-                color=setup.WARNING_COLOR,
+            print_section("Needs your decision", "!", plan.conflicts, color=setup.WARNING_COLOR)
+            setup.print_result(
+                "warning", "Nothing was changed. Fix these, or run again with --prefer repo or --prefer live."
             )
             return 1
 
         if not arguments.check:
-            apply_plan(plan)
+            if plan.pulled or plan.applied or plan.removed:
+                with setup.show_step("Changes", "applying", "applied"):
+                    apply_plan(plan)
             save_state(plan)
     except Exception as error:
-        setup.print_message(f"Sync failed: {error}", stream=sys.stderr, color=setup.ERROR_COLOR)
+        setup.print_result("failed", f"Sync failed: {error}", stream=sys.stderr)
         return 1
 
-    print_section("To pull into the repo:" if arguments.check else "Pulled into the repo:", plan.pulled)
-    print_section("To apply to this machine:" if arguments.check else "Applied to this machine:", plan.applied)
-    print_section("To remove from this machine:" if arguments.check else "Removed from this machine:", plan.removed)
-    print_section("Changed on this machine, but not in the repo:", unknown)
+    pulled_title, applied_title, removed_title = (
+        ("To pull into the repo", "To apply to this machine", "To remove from this machine")
+        if arguments.check
+        else ("Pulled into the repo", "Applied to this machine", "Removed from this machine")
+    )
+    print_section(pulled_title, "←", plan.pulled, color=setup.INSTALL_COLOR)
+    print_section(applied_title, "→", plan.applied, color=setup.UPDATE_COLOR)
+    print_section(removed_title, "−", plan.removed, color=setup.ERROR_COLOR)
+    print_section("Changed on this machine, but not in the repo", "?", unknown, color=setup.WARNING_COLOR)
 
     if not (plan.pulled or plan.applied or plan.removed):
-        setup.print_message("Everything is in sync.", indent_size=2, color=setup.SUCCESS_COLOR)
-    elif not arguments.check:
-        setup.print_message("Sync completed!", indent_size=2, color=setup.SUCCESS_COLOR)
+        setup.print_result("done", "Everything is in sync.")
+    elif arguments.check:
+        setup.print_result("updated", "Run just sync to apply these.")
+    else:
+        setup.print_result("done", "Sync finished.")
     return 0
 
 

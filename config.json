@@ -1,0 +1,98 @@
+{
+  "environmentId": "s4tychpwlg53m7bozmbqs3cvz4",
+  "workHostname": "dc-sanjua-v6yvf",
+  "packages": {
+    "brew": [
+      "antigravity-cli",
+      "awscli",
+      "azure-cli",
+      "ffmpeg",
+      "font-jetbrains-mono-nerd-font",
+      "gcloud-cli",
+      "gh",
+      "git-lfs",
+      "gitkraken-cli",
+      "jq",
+      "just-lsp",
+      "just",
+      "node",
+      "oven-sh/bun/bun",
+      "railway",
+      "starship",
+      "uv"
+    ],
+    "brewMacos": ["coreutils"],
+    "bun": [
+      "@anthropic-ai/claude-code",
+      "@infisical/cli",
+      "@openai/codex",
+      "@opencode/cli",
+      "@playwright/cli",
+      "cf",
+      "eas-cli",
+      "neon",
+      "skills"
+    ]
+  },
+  "installers": {
+    "homebrew": "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh",
+    "composio": "https://composio.dev/install",
+    "cua": "https://cua.ai/driver/install.sh",
+    "blood": "https://blood-lang.org/install.sh",
+    "bloodshot": "https://anoma.ly/release/bloodshot/cli/stable/install"
+  },
+  "skills": {
+    "agents": {
+      "antigravity-cli": "Antigravity CLI",
+      "claude-code": "Claude Code",
+      "codex": "Codex",
+      "opencode": "OpenCode"
+    },
+    "sources": {
+      "addyosmani/agent-skills": ["security-and-hardening"],
+      "anomalyco/blood": ["blood"],
+      "anomalyco/bloodshot": ["bloodshot"],
+      "anthropics/skills": ["canvas-design", "frontend-design"],
+      "better-auth/skills": ["better-auth-security-best-practices"],
+      "cloudflare/security-audit-skill": ["security-audit"],
+      "composiohq/composio": ["composio"],
+      "dietrichgebert/ponytail": ["ponytail"],
+      "effect-ts/skills": ["effect-ts"],
+      "getsentry/skills": ["gha-security-review", "security-review"],
+      "https://github.com/trycua/cua/tree/main/libs/cua-driver/rust/Skills": ["cua-driver"],
+      "infisical/ai-skills": ["infisical-api", "infisical-setup"],
+      "mattpocock/skills": ["grill-me", "grilling"],
+      "microsoft/playwright-cli": ["playwright-cli"],
+      "ronykax/skills": ["draw-icons"],
+      "shadcn-ui/ui": ["shadcn"],
+      "trailofbits/skills": ["sharp-edges"]
+    }
+  },
+  "sync": {
+    "ignoredFiles": [".DS_Store", "Desktop.ini", "Thumbs.db", "__pycache__"],
+    "localSettings": {
+      "antigravity/config.json": [
+        "plugins",
+        "sidecars",
+        "userSettings.orchestrator*",
+        "userSettings.*Migrat*",
+        "userSettings.remoteControlHostname"
+      ],
+      "antigravity/settings.json": ["trustedWorkspaces"],
+      "claude/mcp.json": ["[!m]*", "m[!c]*", "mcp[!S]*"],
+      "claude/settings.json": ["enabledPlugins", "extraKnownMarketplaces"],
+      "codex/config.toml": ["hooks", "marketplaces", "plugins", "projects", "tui"],
+      "gitkraken/*": ["*"],
+      "t3code/*": [
+        "*At",
+        "*Completed",
+        "*Dismissed",
+        "*Migrated",
+        "environmentName",
+        "projectSettings*",
+        "voiceMicrophones",
+        "worktreesDirectory"
+      ]
+    }
+  }
+}

@@ -66,6 +66,10 @@
       "model": "gpt-6.3-astra"
     },
     {
+      "provider": "claudeAgent",
+      "model": "claude-opus-5-6"
+    },
+    {
       "provider": "antigravity",
       "model": "gemini-4-neon"
     },
@@ -74,20 +78,20 @@
       "model": "gemini-helium"
     },
     {
-      "provider": "claudeAgent",
-      "model": "claude-opus-5-6"
+      "provider": "opencode",
+      "model": "openrouter/~deepseek/deepseek-flash-latest"
     }
   ],
   "providerInstances": {
-    "codex": {
-      "driver": "codex",
-      "displayName": "Codex",
-      "enabled": true,
-      "usageAccess": "allowed"
-    },
     "claudeAgent": {
       "driver": "claudeAgent",
       "displayName": "Claude",
+      "enabled": true,
+      "usageAccess": "allowed"
+    },
+    "codex": {
+      "driver": "codex",
+      "displayName": "Codex",
       "enabled": true,
       "usageAccess": "allowed"
     },
@@ -105,6 +109,110 @@
     }
   },
   "mcpServers": {
+    "denizen": {
+      "enabled": true,
+      "transport": {
+        "type": "http",
+        "url": "https://chat.dennise.me/mcp",
+        "headers": [
+          {
+            "name": "x-api-key",
+            "value": "${DENIZEN_API_KEY}",
+            "sensitive": false
+          }
+        ]
+      }
+    },
+    "context7": {
+      "enabled": true,
+      "transport": {
+        "type": "http",
+        "url": "https://mcp.context7.com/mcp",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ${CONTEXT7_API_KEY}",
+            "sensitive": false
+          }
+        ]
+      }
+    },
+    "context7-admin": {
+      "enabled": true,
+      "transport": {
+        "type": "http",
+        "url": "https://admin.mcp.context7.com/mcp",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ${CONTEXT7_API_KEY}",
+            "sensitive": false
+          }
+        ]
+      }
+    },
+    "playwright": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "bunx",
+        "args": [
+          "--bun",
+          "@playwright/mcp",
+          "--browser",
+          "chrome",
+          "--user-data-dir",
+          "${HOME}/.playwright/chrome",
+          "--headless"
+        ],
+        "env": []
+      }
+    },
+    "onepassword": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "1password-mcp",
+        "args": [],
+        "env": []
+      }
+    },
+    "gitkraken": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "gk",
+        "args": ["mcp"],
+        "env": []
+      }
+    },
+    "blender": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "uvx",
+        "args": ["mcp-for-blender"],
+        "env": []
+      }
+    },
+    "colab": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "uvx",
+        "args": ["git+https://github.com/googlecolab/colab-mcp"],
+        "env": []
+      }
+    },
+    "devtools": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "bunx",
+        "args": ["--bun", "chrome-devtools-mcp@latest", "--headless"],
+        "env": []
+      }
+    },
     "cua": {
       "enabled": true,
       "transport": {

@@ -2,6 +2,11 @@
   "$schema": "https://opencode.ai/config.json",
   "update": "notify",
   "providers": {
+    "openrouter": {
+      "settings": {
+        "apiKey": "{env:OPENROUTER_API_KEY}"
+      }
+    },
     "platform-ai": {
       "name": "Platform AI",
       "package": "@opencode/ai/providers/openai-compatible",
@@ -71,79 +76,30 @@
   },
   "agents": {
     "build": {
-      "model": "platform-ai/bedrock.claude-opus-5-5#high"
+      "model": "openrouter/~deepseek/deepseek-flash-latest#high"
     },
     "plan": {
-      "model": "platform-ai/bedrock.claude-opus-5-5#high"
+      "model": "openrouter/~deepseek/deepseek-flash-latest#high"
     },
     "compaction": {
-      "model": "platform-ai/bedrock.claude-sonnet-5-5#high"
+      "model": "openrouter/~deepseek/deepseek-flash-latest#high"
     },
     "general": {
-      "model": "platform-ai/bedrock.claude-sonnet-5-5#high",
+      "model": "openrouter/~deepseek/deepseek-flash-latest#high",
       "hidden": true
     },
     "explore": {
-      "model": "platform-ai/bedrock.claude-haiku-5-5#high",
+      "model": "openrouter/~deepseek/deepseek-flash-latest#high",
       "hidden": true
+    },
+    "title": {
+      "model": "openrouter/~deepseek/deepseek-flash-latest"
+    },
+    "summary": {
+      "model": "openrouter/~deepseek/deepseek-flash-latest"
     }
   },
-  "mcp": {
-    "servers": {
-      "denizen": {
-        "type": "remote",
-        "url": "https://chat.dennise.me/mcp",
-        "headers": {
-          "x-api-key": "{env:DENIZEN_API_KEY}"
-        }
-      },
-      "context7": {
-        "type": "remote",
-        "url": "https://mcp.context7.com/mcp",
-        "headers": {
-          "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
-        }
-      },
-      "context7-admin": {
-        "type": "remote",
-        "url": "https://admin.mcp.context7.com/mcp",
-        "headers": {
-          "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
-        }
-      },
-      "playwright": {
-        "type": "local",
-        "command": [
-          "bunx",
-          "--bun",
-          "@playwright/mcp",
-          "--browser",
-          "chrome",
-          "--user-data-dir",
-          "{env:HOME}/.playwright/chrome",
-          "--headless"
-        ]
-      },
-      "1password": {
-        "type": "local",
-        "command": ["1password-mcp"]
-      },
-      "gitkraken": {
-        "type": "local",
-        "command": ["gk", "mcp"]
-      },
-      "blender": {
-        "type": "local",
-        "command": ["uvx", "mcp-for-blender"]
-      },
-      "colab": {
-        "type": "local",
-        "command": ["uvx", "git+https://github.com/googlecolab/colab-mcp"]
-      },
-      "devtools": {
-        "type": "local",
-        "command": ["bunx", "--bun", "chrome-devtools-mcp@latest", "--headless"]
-      }
-    }
+  "experimental": {
+    "home_memory": false
   }
 }

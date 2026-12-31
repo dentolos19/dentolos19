@@ -31,15 +31,9 @@ default_subagent_model = "gpt-6.1-terra"
 default_subagent_reasoning_effort = "max"
 max_concurrent_threads_per_session = 10
 
-[memories]
-use_memories = true
-generate_memories = true
-extract_model = "gpt-6-luna"
-consolidation_model = "gpt-6.1-terra"
-
 [features]
 multi_agent = true
-memories = true
+memories = false
 
 [features.multi_agent_v2]
 enabled = true
@@ -47,55 +41,3 @@ wait_agent_enabled = true
 default_wait_timeout_ms = 1800000
 min_wait_timeout_ms = 600000
 max_wait_timeout_ms = 3600000
-
-[mcp_servers.denizen]
-enabled = true
-url = "https://chat.dennise.me/mcp"
-http_headers = { "x-api-key" = "{env:DENIZEN_API_KEY}" }
-
-[mcp_servers.context7]
-enabled = true
-url = "https://mcp.context7.com/mcp"
-http_headers = { "Authorization" = "Bearer {env:CONTEXT7_API_KEY}" }
-
-[mcp_servers.context7-admin]
-enabled = true
-url = "https://admin.mcp.context7.com/mcp"
-http_headers = { "Authorization" = "Bearer {env:CONTEXT7_API_KEY}" }
-
-[mcp_servers.playwright]
-enabled = true
-command = "bunx"
-args = [
-  "--bun",
-  "@playwright/mcp",
-  "--browser",
-  "chrome",
-  "--user-data-dir",
-  "{env:HOME}/.playwright/chrome",
-  "--headless",
-]
-
-[mcp_servers."1password"]
-enabled = true
-command = "1password-mcp"
-
-[mcp_servers.gitkraken]
-enabled = true
-command = "gk"
-args = ["mcp"]
-
-[mcp_servers.blender]
-enabled = true
-command = "uvx"
-args = ["mcp-for-blender"]
-
-[mcp_servers.colab]
-enabled = true
-command = "uvx"
-args = ["git+https://github.com/googlecolab/colab-mcp"]
-
-[mcp_servers.devtools]
-enabled = true
-command = "bunx"
-args = ["--bun", "chrome-devtools-mcp@latest", "--headless"]
