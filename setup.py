@@ -3,12 +3,16 @@
 # ///
 
 """
-Set up this machine from this repository. The packages, installers, and skills are listed in config.json.
+Set up this machine from this repository. The packages, installers, skills, and files are listed in config.json.
+
+Linux uses pacman, as on Omarchy, and macOS uses Homebrew. On a new machine, create .env with OP_ACCOUNT_NAME or
+OP_SERVICE_ACCOUNT_TOKEN, then run the command in the Justfile with uv, which installs just as well.
 
 Installs the packages, or updates the ones that are already installed, then installs the configurations and skills and
-updates everything else that Homebrew, Bun, and the skills CLI manage. Secrets come from 1Password and fill in the
-{env:...} placeholders in configs/. App settings are mostly merged, which keeps the ones that only exist on this
-machine, while files such as .gitconfig and .personal are overwritten.
+updates everything else that Homebrew, Bun, and the skills CLI manage. Updating single packages can break Arch Linux, so
+pacman packages are only installed here and `omarchy update` updates them. Secrets come from 1Password and fill in the
+{env:...} placeholders in configs/. JSON and TOML files are merged, which keeps the settings that only exist on this
+machine, unless they are marked with replace. All other files are overwritten.
 """
 
 import asyncio
@@ -54,10 +58,7 @@ STEP_STYLES = {
 }
 STEP_WIDTH = 30
 
-BREW_PATHS = {
-    "Linux": (Path("/home/linuxbrew/.linuxbrew/bin/brew"),),
-    "Darwin": (Path("/opt/homebrew/bin/brew"), Path("/usr/local/bin/brew")),
-}
+BREW_PATHS = (Path("/opt/homebrew/bin/brew"), Path("/usr/local/bin/brew"))
 
 ### Utilities ###
 
@@ -221,7 +222,7 @@ def find_homebrew():
     if brew:
         return brew
 
-    for brew_path in BREW_PATHS[platform.system()]:
+    for brew_path in BREW_PATHS:
         if brew_path.is_file():
             os.environ["PATH"] = f"{brew_path.parent}{os.pathsep}{os.environ.get('PATH', '')}"
             return str(brew_path)
@@ -300,6 +301,49 @@ def copy_tree(source: Path, target: Path):
     shutil.copytree(source, target, dirs_exist_ok=True)
 
 
+def expand_path(path: str):
+    return Path(path.replace("~/.t3/", os.environ.get("T3CODE_HOME", "~/.t3") + "/", 1)).expanduser()
+
+
+def get_files(name: str):
+    """Return the live path of each file that config.json lists for an app and this machine uses."""
+    files = {}
+    for source, target in SETTINGS["files"].get(name, {}).items():
+        if source.endswith(".work") and platform.node().split(".")[0] != SETTINGS["workHostname"]:
+            continue
+        target_path = target.get("path", target.get(platform.system())) if isinstance(target, dict) else target
+        if target_path:
+            files[source] = expand_path(target_path)
+    return files
+
+
+# The other apps that list AGENTS.md get a link to this copy.
+INSTRUCTIONS_PATH = get_files("Agent instructions")["AGENTS.md"]
+
+
+def is_merged(source: str):
+    targets = [files[source] for files in SETTINGS["files"].values() if source in files]
+    replaced = any(isinstance(target, dict) and target.get("replace") for target in targets)
+    return source.endswith((".json", ".toml")) and not replaced
+
+
+def install_files(name: str):
+    for source, target in get_files(name).items():
+        source_path = SCRIPT_PATH / source
+        if source == "AGENTS.md" and target != INSTRUCTIONS_PATH:
+            link_file(INSTRUCTIONS_PATH, target)
+        elif source_path.is_dir():
+            copy_tree(source_path, target)
+        elif not source.startswith("configs/"):
+            copy_file(source_path, target)
+        elif not is_merged(source):
+            copy_configuration(source_path, target)
+        elif source.endswith(".toml"):
+            merge_toml(source_path, target)
+        else:
+            merge_json(load_json(source_path), target)
+
+
 ### Packages ###
 
 
@@ -329,8 +373,6 @@ def install_packages():
         outdated_packages = list_packages("outdated", "--quiet", "--greedy-auto-updates")
 
         packages = SETTINGS["packages"]["brew"]
-        if platform.system() == "Darwin":
-            packages = [*packages, *SETTINGS["packages"]["brewMacos"]]
         for package in packages:
             if package not in installed_packages:
                 with show_step(package, "installing", "installed", status="installed"):
@@ -343,15 +385,43 @@ def install_packages():
         if current_count:
             print_step("done", f"{current_count} of {len(packages)} packages", "already up to date")
 
+    def install_pacman():
+        print_heading("Pacman")
+
+        pacman = shutil.which("pacman")
+        if not pacman:
+            raise OSError("Setup needs pacman on Linux, such as on Omarchy.")
+
+        packages = SETTINGS["packages"]["pacman"]
+        # It exits with 127 when packages are missing, and counts packages that provide another one.
+        result = subprocess.run([pacman, "-T", *packages], capture_output=True, text=True)
+        if result.returncode not in {0, 127}:
+            raise OSError(f"Pacman could not check the packages: {result.stderr.strip()}")
+
+        missing_packages = result.stdout.split()
+        if missing_packages:
+            # Sudo may ask for a password, so its output stays visible.
+            subprocess.run(["sudo", "-v"], check=True)
+        for package in missing_packages:
+            with show_step(package, "installing", "installed", status="installed"):
+                run_command(["sudo", pacman, "-S", "--needed", "--noconfirm", package])
+
+        current_count = len(packages) - len(missing_packages)
+        if current_count:
+            print_step("done", f"{current_count} of {len(packages)} packages", "already installed")
+
     def install_bun():
         print_heading("Bun")
 
         bun = shutil.which("bun")
         if not bun:
-            raise OSError("Bun is not available after Homebrew installation.")
+            raise OSError("Bun is not available after installing the packages.")
 
         installed_path = Path.home() / ".bun" / "install" / "global" / "node_modules"
-        for package in SETTINGS["packages"]["bun"]:
+        packages = SETTINGS["packages"]["bun"]
+        if platform.system() == "Linux":
+            packages = [*packages, *SETTINGS["packages"]["bunLinux"]]
+        for package in packages:
             installed = (installed_path / package).is_dir()
             with show_step(
                 package,
@@ -410,7 +480,7 @@ def install_packages():
     def install_blender():
         uvx = shutil.which("uvx")
         if not uvx:
-            raise OSError("uvx is not available after Homebrew installation.")
+            raise OSError("uvx is not available after installing the packages.")
 
         result = subprocess.run([uvx, "mcp-for-blender", "addon-paths"], capture_output=True, text=True)
         if result.returncode != 0:
@@ -421,7 +491,10 @@ def install_packages():
             with show_step("Blender MCP", "installing", "installed", status="installed"):
                 run_command([uvx, "mcp-for-blender", "install-addon"])
 
-    install_brew()
+    if platform.system() == "Darwin":
+        install_brew()
+    else:
+        install_pacman()
     install_bun()
 
     print_heading("Tools")
@@ -434,7 +507,6 @@ def install_packages():
 
 def install_configurations():
     home_path = Path.home()
-    instructions_path = home_path / ".agents" / "AGENTS.md"
 
     def install_skills():
         skills = shutil.which("skills")
@@ -485,9 +557,6 @@ def install_configurations():
                     add_skill(str(SCRIPT_PATH / "skills"), skill_path.name, "--copy")
 
     def install_personal():
-        copy_configuration(CONFIG_PATH / ".personal", home_path / ".personal")
-        copy_file(SCRIPT_PATH / ".editorconfig", home_path / ".editorconfig")
-
         shell_name = Path(os.environ.get("SHELL", "bash")).name
         shell_path = home_path / (".zshrc" if shell_name == "zsh" else ".bashrc")
         shell_configuration = shell_path.read_text(encoding="utf-8") if shell_path.is_file() else ""
@@ -523,75 +592,28 @@ def install_configurations():
         )
         temporary_path.replace(trust_store_path)
 
-    def install_instructions():
-        copy_file(SCRIPT_PATH / "AGENTS.md", instructions_path)
-
-    def install_antigravity():
-        gemini_path = home_path / ".gemini"
-        link_file(instructions_path, gemini_path / "GEMINI.md")
-        merge_json(load_json(CONFIG_PATH / "antigravity" / "config.json"), gemini_path / "config" / "config.json")
-        merge_json(
-            load_json(CONFIG_PATH / "antigravity" / "settings.json"),
-            gemini_path / "antigravity-cli" / "settings.json",
-        )
-
-    def install_codex():
-        link_file(instructions_path, home_path / ".codex" / "AGENTS.md")
-        merge_toml(CONFIG_PATH / "codex" / "config.toml", home_path / ".codex" / "config.toml")
-
-    def install_claude():
-        link_file(instructions_path, home_path / ".claude" / "CLAUDE.md")
-        merge_json(load_json(CONFIG_PATH / "claude" / "settings.json"), home_path / ".claude" / "settings.json")
-
-        desktop_path = (
-            home_path / ".config" / "Claude"
-            if platform.system() == "Linux"
-            else home_path / "Library" / "Application Support" / "Claude"
-        )
-        merge_json(load_json(CONFIG_PATH / "claude" / "desktop.json"), desktop_path / "claude_desktop_config.json")
-
-    def install_opencode():
-        opencode_path = home_path / ".config" / "opencode"
-        link_file(instructions_path, opencode_path / "AGENTS.md")
-        copy_configuration(CONFIG_PATH / "opencode" / "opencode.json", opencode_path / "opencode.json")
-        copy_configuration(CONFIG_PATH / "opencode" / "cli.json", opencode_path / "cli.json")
-
     def install_t3code():
-        userdata_path = Path(os.environ.get("T3CODE_HOME", home_path / ".t3")) / "userdata"
-        copy_tree(CONFIG_PATH / "t3code" / "themes", userdata_path / "themes")
-        settings = load_json(CONFIG_PATH / "t3code" / "settings.json")
-        settings["worktreesDirectory"] = str(home_path / ".worktrees")
-        merge_json(settings, userdata_path / "settings.json")
-        merge_json(load_json(CONFIG_PATH / "t3code" / "client.json"), userdata_path / "client-settings.json")
+        settings_path = get_files("T3 Code")["configs/t3code/settings.json"]
+        merge_json({"worktreesDirectory": str(home_path / ".worktrees")}, settings_path)
 
     def install_git():
-        copy_configuration(CONFIG_PATH / "git" / "allowed_signers", home_path / ".config" / "git" / "allowed_signers")
-        copy_configuration(CONFIG_PATH / "git" / ".gitconfig", home_path / ".gitconfig")
-
+        files = get_files("Git")
+        gitconfig_path = str(files["configs/git/.gitconfig"])
         if platform.system() == "Darwin":
             run_command(
                 [
                     "git",
                     "config",
                     "--file",
-                    str(home_path / ".gitconfig"),
+                    gitconfig_path,
                     "gpg.ssh.program",
                     "/Applications/1Password.app/Contents/MacOS/op-ssh-sign",
                 ]
             )
 
-        if platform.node().split(".")[0] == SETTINGS["workHostname"]:
-            work_path = home_path / ".config" / "git" / "work.gitconfig"
-            copy_configuration(CONFIG_PATH / "git" / ".gitconfig.work", work_path)
-            gitconfig_path = str(home_path / ".gitconfig")
+        work_path = files.get("configs/git/.gitconfig.work")
+        if work_path:
             run_command(["git", "config", "--file", gitconfig_path, "includeIf.gitdir:~/Work/.path", str(work_path)])
-
-    def install_gitkraken():
-        return merge_gitkraken()
-
-    def install_playwright():
-        playwright_path = home_path / ".playwright"
-        copy_configuration(CONFIG_PATH / "playwright.json", playwright_path / "cli.config.json")
 
     def install_infisical():
         infisical = shutil.which("infisical")
@@ -622,25 +644,21 @@ def install_configurations():
         token_path.write_text(f"{result.stdout.strip()}\n", encoding="utf-8")
         token_path.chmod(0o600)
 
-    configurations = {
+    # What an app needs besides its files in config.json.
+    extra_steps = {
         "Shell": install_personal,
-        "Java certificates": install_certificates,
-        "Agent instructions": install_instructions,
-        "Antigravity": install_antigravity,
-        "Codex": install_codex,
-        "Claude": install_claude,
-        "OpenCode": install_opencode,
         "T3 Code": install_t3code,
         "Git": install_git,
-        "GitKraken": install_gitkraken,
-        "Playwright": install_playwright,
+        "GitKraken": merge_gitkraken,
+        "Java certificates": install_certificates,
         "Infisical": install_infisical,
     }
 
     print_heading("Configurations")
-    for name, install_configuration in configurations.items():
+    for name in dict.fromkeys([*SETTINGS["files"], *extra_steps]):
         with show_step(name, "configuring", "configured") as step:
-            outcome = install_configuration()
+            install_files(name)
+            outcome = extra_steps[name]() if name in extra_steps else None
             if outcome:
                 step.status, step.detail = outcome
 
@@ -655,7 +673,7 @@ def update_tools():
     def update_bun():
         bun = shutil.which("bun")
         if not bun:
-            raise OSError("Bun is not available after Homebrew installation.")
+            raise OSError("Bun is not available after installing the packages.")
 
         run_command([bun, "update", "--global", "--latest"])
 
@@ -667,7 +685,7 @@ def update_tools():
         run_command([skills, "update", "--global", "--yes"])
 
     updates = {
-        "Other Homebrew packages": update_brew,
+        **({"Other Homebrew packages": update_brew} if platform.system() == "Darwin" else {}),
         "Other Bun packages": update_bun,
         "Skills": update_skills,
     }

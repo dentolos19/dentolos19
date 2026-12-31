@@ -1,28 +1,25 @@
 {
   "addProjectBaseDirectory": "~/Projects",
-  "idleCompaction": "onReturn",
+  "idleCompaction": "beforeCacheExpires",
   "autoResumeLimitedThreads": true,
   "backgroundCompactionEnabled": true,
   "agentFeedback": {
     "mode": "auto"
   },
-  "requireConnectDeviceApproval": true,
   "defaultProjectScripts": [
+    {
+      "id": "start",
+      "name": "Start",
+      "command": "just start",
+      "icon": "play",
+      "runOnWorktreeCreate": false
+    },
     {
       "id": "setup",
       "name": "Setup",
       "command": "just setup",
       "icon": "configure",
       "runOnWorktreeCreate": false
-    },
-    {
-      "id": "start",
-      "name": "Start",
-      "command": "just start",
-      "icon": "play",
-      "runOnWorktreeCreate": false,
-      "previewUrl": "http://localhost:3000",
-      "autoOpenPreview": true
     }
   ],
   "storageCleanup": {
@@ -56,9 +53,18 @@
       }
     ]
   },
+  "textGenerators": {
+    "openrouter": {
+      "kind": "openaiCompatible",
+      "label": "Personal",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": "{env:OPENROUTER_API_KEY}",
+      "enabled": true
+    }
+  },
   "textGenerationModelSelection": {
-    "instanceId": "claudeAgent",
-    "model": "claude-haiku-5-5"
+    "instanceId": "openrouter",
+    "model": "~anthropic/claude-haiku-latest"
   },
   "favorites": [
     {

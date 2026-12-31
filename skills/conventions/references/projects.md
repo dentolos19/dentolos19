@@ -33,6 +33,8 @@ A concept project was made for a school project or a problem statement, such as 
 
 ## Layouts
 
+Add `scripts/` only when a project has [Python scripts](configuration.md#scripts) called from its `Justfile`.
+
 ### Monolith Layout
 
 ```text
@@ -40,6 +42,7 @@ A concept project was made for a school project or a problem statement, such as 
 |-- .github/
 |-- .vscode/
 |-- docs/
+|-- scripts/
 |-- .editorconfig
 |-- AGENTS.md
 |-- DESIGN.md
@@ -60,6 +63,7 @@ A concept project was made for a school project or a problem statement, such as 
 |-- docs/
 |-- packages/
 |   `-- <name>/
+|-- scripts/
 |-- .editorconfig
 |-- AGENTS.md
 |-- compose.yml
@@ -73,7 +77,7 @@ A concept project was made for a school project or a problem statement, such as 
 
 Put runnable apps in `apps/<name>/` and shared code in `packages/<name>/`. Use a root `package.json` with Bun `workspaces` (`apps/*`, `packages/*`) and a single lockfile; Python apps keep their own `pyproject.toml` or join a `uv` workspace, and .NET apps stay out of the Bun workspaces (add a `*.slnx` file at the root when there is a .NET app).
 
-Each app follows its own TypeScript, Python, or .NET Application layout with its own `Justfile`, and does not repeat `.editorconfig`, `.vscode/`, or `.github/`, which live at the root. Root `Justfile` recipes such as `setup`, `install`, `check`, `test`, and `deploy` call each app's recipes (for example, `just apps/server/check`).
+Each app follows its own TypeScript, Python, .NET, or Blood Application layout with its own `Justfile`, and does not repeat `.editorconfig`, `.vscode/`, or `.github/`, which live at the root. Root `Justfile` recipes such as `setup`, `start`, `check`, `test`, and `deploy` call each app's recipes (for example, `just apps/server/check`).
 
 Do not nest files in a folder that repeats the app's or package's name. In `apps/chat/`, use `src/components/` and `src/lib/` directly, not `src/components/chat/`. The same applies when splitting an app out of a larger one: move its files up a level.
 
@@ -126,6 +130,33 @@ Do not nest files in a folder that repeats the app's or package's name. In `apps
 |-- Justfile
 `-- <other project files>
 ```
+
+### Blood Application
+
+```text
+.
+|-- .vscode/
+|-- native/
+|-- packaging/
+|   |-- linux/
+|   `-- macos/
+|-- src/
+|   |-- platform/
+|   |-- <feature>.blood
+|   `-- main.blood
+|-- tests/
+|-- .editorconfig
+|-- Justfile
+|-- package.blood
+|-- package.lock
+`-- <other project files>
+```
+
+- Create `native/`, `packaging/`, and `src/platform/` only when the project needs them.
+- `native/` holds C and Objective-C code linked by `package.blood` through `ffi`, used only for what Blood cannot do.
+- `packaging/<system>/` holds platform installer assets (such as `Info.plist`, `.icns`, `.desktop`, and `PKGBUILD`) read by `scripts/publishing.py`.
+- `src/platform/` holds modules that exist solely to integrate with a desktop environment or operating system (such as `gnome.blood`, `kde.blood`, and `tray.blood`); feature modules that only branch on the system in places stay in `src/`.
+- Files in subfolders of `src/` keep the package's namespace and need no `package.blood` of their own.
 
 ## Editor
 

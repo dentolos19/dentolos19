@@ -1,9 +1,9 @@
 {
   "inAppNotificationsEnabled": true,
   "notificationMode": "notifications-and-sound",
-  "fontFamilyCode": "JetBrainsMono Nerd Font Mono",
-  "browserLinkTarget": "app",
-  "browserSearchEngine": "google",
+  "fontFamilyCode": "JetBrainsMono Nerd Font",
+  "browserLinkTarget": "system",
+  "browserSearchEngine": "duckduckgo",
   "sidebarWorkingShelfEnabled": false,
   "boringSidebarEnabled": true,
   "boringSidebarMultilineRows": true,

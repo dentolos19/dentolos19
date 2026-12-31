@@ -18,60 +18,71 @@ Use these exact top-level headings:
 
 ## `README.md`
 
-`README.md` is the public overview for humans. Link to `AGENTS.md`, `PRODUCT.md`, `DESIGN.md`, and `docs/README.md` instead of repeating them.
+`README.md` is the public overview for humans. Keep it short and straight to the point, and link to guides and `AGENTS.md` instead of repeating them.
 
 ### Structure
 
 Use the sections below in this order, omitting any that do not apply.
 
-```markdown
-<img alt="<Project Name>" src="banner.png">
+````markdown
+<img alt="<Project Name>" src="docs/banner.png">
+
+[![Website: <domain>](https://img.shields.io/badge/Website-<domain>-<brand color>?style=flat-square)](https://<domain>)
 
 ---
 
-<One or two short paragraphs: what the project does, who it is for, and its core approach.>
+<One short paragraph: what the project does and who it is for. Origin or awards may follow.>
+
+> [!NOTE]
+> <Only for concept, early, or unmaintained projects. Concept: "This is a concept project and is not for use in real situations.">
+
+<img alt="<What the demo shows>" src="docs/demo.png">
 
 ## Features
 
-- **<Area>**: <What it does.>
+- **<Area>**: <What the user can do, in a few words.>
 
-## Tech Stack
+## Installation
 
-- [<Framework>](<official url>) <and what it is used for>.
+## Usage
 
-## Getting Started
+## Development
 
-### Prerequisites
+You need:
 
 - [<Tool>](<official url>) <minimum version> or newer
 
-### Setup
+```sh
+just setup
+just start
+```
 
-1. <Run `just setup`.>
-2. <Connect Alchemy to Infisical once with `bunx alchemy profile edit --add Infisical`. Without Infisical access, use your own or ask the owner for the secrets and put them into `.env`.>
-3. <Run `just start` and open the local URL.>
+Then open http://localhost:3000.
+
+Secrets come from Infisical or a `.env` file. Set them up first by following [Local Development](docs/guides/development.md).
 
 ## Documentation
 
-- [Agent Instructions](AGENTS.md)
-- [Product Specifications](PRODUCT.md)
-- [Design System](DESIGN.md)
-- [Documentation Guidelines](docs/README.md)
 - [<Guide Title>](docs/guides/<topic>.md)
+- [Agent Instructions](AGENTS.md)
 
 ## License
 
 Licensed under the [MIT License](LICENSE).
-```
+````
 
-- Keep feature bullets to one line each.
-- Treat `### Setup` as the canonical quick start. Do not repeat it in a guide; write guides only for what goes beyond it.
-- Put each setup command in its own fenced block under its step.
-- Link the project's actual license, and omit `## License` when there is none.
+- **No Tech Stack**: Omit a tech stack section, and do not move it elsewhere.
+- **Badges**: Use badges, not raw text links, under the banner — one per place to go (website, package or marketplace page, wiki, or downloads), using the project's brand color and `style=flat-square`. Use `https://img.shields.io/nuget/v/<Package>` for NuGet and `https://vsmarketplacebadges.dev/version-short/<publisher>.<name>.svg` for the VS Code Marketplace (shields.io retired its own). Omit the badge line when there is nowhere to link.
+- **Demo**: Include one demo for anything with an interface, showing the product itself where possible. It is either an image at `docs/demo.png`, 1920 px wide, or a video at `docs/demo.mp4`. GitHub does not play a video from the repository inside `README.md`, so for a video, show `docs/demo.png` or an animated `docs/demo.gif` that links to it: `[<img alt="..." src="docs/demo.png">](docs/demo.mp4)`.
+- **Features**: Write at most six feature bullets, one short line each, written for users.
+- **Installation and Usage**: Place `## Installation` and `## Usage` before `## Development` for libraries, extensions, desktop apps, and command-line tools. Test code samples against the published version.
+- **Development**: List prerequisites one per line and keep the commands in one fenced block. Keep Infisical steps, releases, packaging, architecture, and detailed usage in guides rather than `README.md`, with secrets steps under `## Secrets` in `docs/guides/development.md`.
+- **Documentation**: Link only guides and `AGENTS.md`, which already links `PRODUCT.md`, `DESIGN.md`, and `docs/README.md`.
+- **License**: Link the project's actual license, and omit `## License` when there is none.
 
 ### Banner
 
-- Save it at the repository root as `banner.png`.
+- Save it as `docs/banner.png`.
 - Render at 2560x640, a 4:1 ratio drawn at 1280x320 and scaled 2x for high-density displays.
 - Build it from [banner.html](../scripts/banner.html), which has the exact sizes.
   - **Layout**: Put the project name with a one-line tagline under it on the left, and the logo large on the right. Add nothing else, such as feature chips, screenshots, gradients, glows, or patterns.
@@ -116,6 +127,8 @@ Structure `AGENTS.md` as below. Omit `## Rules` when there are none, and add a s
 ```text
 docs/
 |-- README.md
+|-- banner.png
+|-- demo.png
 |-- decisions/
 |   `-- 0001-<title>.md
 |-- guides/
@@ -125,6 +138,8 @@ docs/
 ```
 
 - `README.md`: Copied instructions from this file so other developers and their agents follow them without this skill. Link it from `AGENTS.md`. Create it when setting up `docs/`, and keep it in sync when these instructions change.
+- `banner.png`: The banner at the top of the main `README.md`.
+- `demo.png`: The screenshot in the main `README.md`. It can also be a video, `demo.mp4`.
 - `decisions/`: Architecture decision records. One decision per file, numbered in order with kebab-case titles.
 - `guides/`: How-to documents for recurring tasks, such as setup, deployment, and runbooks. Title each with a Title Case `#` heading.
 - `plans/`: Specs and plans for work in progress. Delete when the work lands; record any lasting choice as a decision.

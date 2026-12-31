@@ -7,6 +7,7 @@ Sync configurations between this machine and this repository.
 
 Each difference is compared with a copy of the last synced repository files to see which side changed. Before the first
 sync, Git history decides instead: a live value that the repository has had before is outdated, and any other is newer.
+A setting that disappears from T3 Code is removed from the repository, unless T3 Code lost most of its settings.
 Only setting and file names are printed, because live values can contain secrets.
 """
 
@@ -37,13 +38,10 @@ STATE_PATH = Path(os.environ.get("XDG_STATE_HOME", HOME_PATH / ".local" / "state
 BASE_PATH = STATE_PATH / "base"
 LOCAL_PATH = STATE_PATH / "local.json"
 
-INSTRUCTIONS_PATH = HOME_PATH / ".agents" / "AGENTS.md"
-INSTRUCTION_LINKS = (
-    HOME_PATH / ".gemini" / "GEMINI.md",
-    HOME_PATH / ".codex" / "AGENTS.md",
-    HOME_PATH / ".claude" / "CLAUDE.md",
-    HOME_PATH / ".config" / "opencode" / "AGENTS.md",
-)
+# The files in config.json that this machine uses.
+FILES = [file for name in setup.SETTINGS["files"] for file in setup.get_files(name).items()]
+ROOT_FILES = {source for source, _ in FILES if not source.startswith("configs/")}
+INSTRUCTION_LINKS = [live for source, live in FILES if source == "AGENTS.md" and live != setup.INSTRUCTIONS_PATH]
 
 SKILL_LOCK_PATH = HOME_PATH / ".agents" / ".skill-lock.json"
 SKILL_PATHS = (
@@ -61,6 +59,9 @@ SECRET_VALUE = re.compile(
     r"\b(?:sk-|gh[opsu]_|github_pat_|xox[abp]-|ctx7sk|AKIA|ops_|eyJ)[\w-]{8,}|PRIVATE KEY|"
     r"(?<![\w/+-])(?=[\w+-]*\d)(?=[\w+-]*[A-Za-z])[\w+-]{32,}(?![\w/+-])"
 )
+
+# T3 Code moves a secret from its settings to its secret store and leaves this behind.
+STORED_SECRET = "••••••"
 
 MISSING = object()
 
@@ -83,6 +84,7 @@ class Plan:
     pulled: list[str] = field(default_factory=list)
     applied: list[str] = field(default_factory=list)
     removed: list[str] = field(default_factory=list)
+    dropped: list[str] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)
     local: dict[str, str] = field(default_factory=dict)
     pull_actions: list[Callable[[], None]] = field(default_factory=list)
@@ -113,7 +115,7 @@ class History:
 
     @staticmethod
     def roots():
-        return ("configs", "skills", "AGENTS.md", ".editorconfig")
+        return ("configs", "skills", *ROOT_FILES)
 
     def decide(self, *, live_is_base: bool, source_is_base: bool, recorded: Callable[[], bool], prefer: str):
         """Return which side wins, or "conflict" when both have changed."""
@@ -275,28 +277,14 @@ def read_source(source: str):
 
 
 def get_targets():
-    config_path = HOME_PATH / ".config"
-    desktop_path = (
-        config_path / "Claude"
-        if platform.system() == "Linux"
-        else HOME_PATH / "Library" / "Application Support" / "Claude"
-    )
-    gemini_path = HOME_PATH / ".gemini"
-    userdata_path = get_userdata_path()
-
     targets = [
-        Target("antigravity/config.json", gemini_path / "config" / "config.json"),
-        Target("antigravity/mcp.json", gemini_path / "config" / "mcp_config.json"),
-        Target("antigravity/settings.json", gemini_path / "antigravity-cli" / "settings.json"),
-        Target("codex/config.toml", HOME_PATH / ".codex" / "config.toml"),
-        Target("claude/settings.json", HOME_PATH / ".claude" / "settings.json"),
+        Target(source.removeprefix("configs/"), live, whole=not setup.is_merged(source))
+        for source, live in FILES
+        if source.endswith((".json", ".toml"))
+    ]
+    targets += [
+        Target("antigravity/mcp.json", HOME_PATH / ".gemini" / "config" / "mcp_config.json"),
         Target("claude/mcp.json", HOME_PATH / ".claude.json"),
-        Target("claude/desktop.json", desktop_path / "claude_desktop_config.json"),
-        Target("opencode/opencode.json", config_path / "opencode" / "opencode.json", whole=True),
-        Target("opencode/cli.json", config_path / "opencode" / "cli.json", whole=True),
-        Target("playwright.json", HOME_PATH / ".playwright" / "cli.config.json", whole=True),
-        Target("t3code/settings.json", userdata_path / "settings.json"),
-        Target("t3code/client.json", userdata_path / "client-settings.json"),
     ]
 
     gitkraken_path = HOME_PATH / ".gitkraken"
@@ -312,10 +300,6 @@ def get_targets():
                 targets.append(Target(source, profile_paths[name], prefix=("profiles", name)))
 
     return targets
-
-
-def get_userdata_path():
-    return Path(os.environ.get("T3CODE_HOME", HOME_PATH / ".t3")) / "userdata"
 
 
 def is_local(source: str, setting: str):
@@ -339,7 +323,15 @@ def compare_target(target: Target, managed: list, plan: Plan, history: History, 
     live = parse(source_path, target.live.read_bytes()) if target.live.is_file() else {}
     base_content = history.base(source_path)
     base = parse(source_path, base_content) if base_content is not None else {}
+    view = get_value(source, target.prefix)
     versions = []
+    # T3 Code leaves out settings that are back at their default. When most are gone, the file was lost or reset.
+    drops_settings = (
+        history.synced
+        and target.source.startswith("t3code/")
+        and view is not MISSING
+        and len(view.keys() & live.keys()) * 2 >= len(view)
+    )
 
     def is_recorded(path: tuple[str, ...], value):
         if not versions:
@@ -369,7 +361,22 @@ def compare_target(target: Target, managed: list, plan: Plan, history: History, 
             if isinstance(template, dict) and isinstance(value, dict):
                 compare(template, value, setting)
             elif value is MISSING:
-                plan.applied.append(label)
+                base_value = get_value(base, target.prefix + setting)
+                if not drops_settings or base_value is MISSING:
+                    plan.applied.append(label)
+                elif base_value == template or prefer == "live":
+                    plan.dropped.append(label)
+                    plan.pull_actions.append(
+                        lambda setting=setting: write_setting(
+                            setup.SCRIPT_PATH / source_path, target.prefix + setting, MISSING
+                        )
+                    )
+                elif prefer == "repo":
+                    plan.applied.append(label)
+                else:
+                    plan.conflicts.append(f"{label} (changed on both sides)")
+            elif value == STORED_SECRET and PLACEHOLDER.search(dump(template)):
+                continue
             elif render(dump(template)) != dump(value):
                 base_value = get_value(base, target.prefix + setting)
                 winner = history.decide(
@@ -403,19 +410,26 @@ def compare_target(target: Target, managed: list, plan: Plan, history: History, 
             else:
                 plan.local[label] = hashlib.sha256(dump(value).encode()).hexdigest()
 
-    view = get_value(source, target.prefix)
     if view is not MISSING:
         compare(view, live, ())
 
 
 def write_setting(path: Path, setting: tuple[str, ...], value):
+    """Change a setting in a repository file, or delete it if the value is MISSING."""
+
+    def change(document: MutableMapping):
+        if value is MISSING:
+            delete_value(document, setting)
+        else:
+            set_value(document, setting, value)
+
     if path.suffix == ".toml":
         document = tomlkit.parse(path.read_text(encoding="utf-8"))
-        set_value(document, setting, value)
+        change(document)
         write_file(path, tomlkit.dumps(document))
         return
     data = json.loads(path.read_text(encoding="utf-8"))
-    set_value(data, setting, value)
+    change(data)
     write_file(path, format_json(data) + "\n")
 
 
@@ -440,19 +454,11 @@ def normalize_gitconfig(live: str, template: str):
 
 
 def compare_text_files(plan: Plan, history: History, secrets: dict[str, str], prefer: str):
-    git_path = HOME_PATH / ".config" / "git"
-    files = [
-        ("AGENTS.md", INSTRUCTIONS_PATH),
-        (".editorconfig", HOME_PATH / ".editorconfig"),
-        ("configs/.personal", HOME_PATH / ".personal"),
-        ("configs/git/.gitconfig", HOME_PATH / ".gitconfig"),
-        ("configs/git/allowed_signers", git_path / "allowed_signers"),
-    ]
-    if platform.node().split(".")[0] == setup.SETTINGS["workHostname"]:
-        files.append(("configs/git/.gitconfig.work", git_path / "work.gitconfig"))
-
-    for source, live_path in files:
+    for source, live_path in FILES:
         source_path = setup.SCRIPT_PATH / source
+        if source.endswith((".json", ".toml")) or source_path.is_dir() or live_path in INSTRUCTION_LINKS:
+            continue
+
         template = source_path.read_text(encoding="utf-8")
         if not live_path.is_file():
             plan.applied.append(source)
@@ -499,14 +505,13 @@ def list_files(path: Path):
     }
 
 
-def compare_themes(plan: Plan, history: History, secrets: dict[str, str], prefer: str):
-    root = "configs/t3code/themes"
+def compare_folder(root: str, live_path: Path, plan: Plan, history: History, secrets: dict[str, str], prefer: str):
     source_files = list_files(setup.SCRIPT_PATH / root)
-    live_files = list_files(get_userdata_path() / "themes")
+    live_files = list_files(live_path)
 
     for name in sorted(source_files.keys() | live_files.keys()):
         path = f"{root}/{name}"
-        label = f"t3code/themes/{name}"
+        label = path.removeprefix("configs/")
         if name not in live_files:
             plan.applied.append(label)
             continue
@@ -597,10 +602,12 @@ def create_plan(secrets: dict[str, str], prefer: str):
         compare_target(target, managed, plan, history, secrets, prefer)
 
     compare_text_files(plan, history, secrets, prefer)
-    compare_themes(plan, history, secrets, prefer)
+    for source, live_path in FILES:
+        if (setup.SCRIPT_PATH / source).is_dir():
+            compare_folder(source, live_path, plan, history, secrets, prefer)
     compare_skills(plan, history)
     for link in INSTRUCTION_LINKS:
-        if not link.is_symlink() or link.resolve() != INSTRUCTIONS_PATH.resolve():
+        if not link.is_symlink() or link.resolve() != setup.INSTRUCTIONS_PATH.resolve():
             plan.applied.append(f"AGENTS.md link at {link}")
 
     return plan
@@ -630,7 +637,7 @@ def save_state(plan: Plan):
         shutil.rmtree(BASE_PATH)
     BASE_PATH.mkdir(parents=True)
     shutil.copytree(setup.CONFIG_PATH, BASE_PATH / "configs", ignore=shutil.ignore_patterns(*IGNORED_FILES))
-    for name in ("AGENTS.md", ".editorconfig"):
+    for name in ROOT_FILES:
         shutil.copy2(setup.SCRIPT_PATH / name, BASE_PATH / name)
     write_file(LOCAL_PATH, json.dumps(plan.local, indent=2) + "\n", private=True)
 
@@ -686,7 +693,7 @@ async def main():
             return 1
 
         if not arguments.check:
-            if plan.pulled or plan.applied or plan.removed:
+            if plan.pulled or plan.dropped or plan.applied or plan.removed:
                 with setup.show_step("Changes", "applying", "applied"):
                     apply_plan(plan)
             save_state(plan)
@@ -694,17 +701,18 @@ async def main():
         setup.print_result("failed", f"Sync failed: {error}", stream=sys.stderr)
         return 1
 
-    pulled_title, applied_title, removed_title = (
-        ("To pull into the repo", "To apply to this machine", "To remove from this machine")
+    pulled_title, dropped_title, applied_title, removed_title = (
+        ("To pull into the repo", "To remove from the repo", "To apply to this machine", "To remove from this machine")
         if arguments.check
-        else ("Pulled into the repo", "Applied to this machine", "Removed from this machine")
+        else ("Pulled into the repo", "Removed from the repo", "Applied to this machine", "Removed from this machine")
     )
     print_section(pulled_title, "←", plan.pulled, color=setup.INSTALL_COLOR)
+    print_section(dropped_title, "−", plan.dropped, color=setup.ERROR_COLOR)
     print_section(applied_title, "→", plan.applied, color=setup.UPDATE_COLOR)
     print_section(removed_title, "−", plan.removed, color=setup.ERROR_COLOR)
     print_section("Changed on this machine, but not in the repo", "?", unknown, color=setup.WARNING_COLOR)
 
-    if not (plan.pulled or plan.applied or plan.removed):
+    if not (plan.pulled or plan.dropped or plan.applied or plan.removed):
         setup.print_result("done", "Everything is in sync.")
     elif arguments.check:
         setup.print_result("updated", "Run just sync to apply these.")

@@ -20,10 +20,10 @@ git-commit-instructions = "Follow conventional commits with a lowercase, imperat
 git-pr-instructions = "Write PR titles as a feature or a fix, like `Case Region Improvements` or `Agentic Integration`. For PR descriptions, include a summary section with a overview of the PR, and then the changes section listing the specific modifications."
 
 [desktop.appearanceLightChromeTheme.fonts]
-code = '"JetBrainsMono Nerd Font Mono"'
+code = '"JetBrainsMono Nerd Font"'
 
 [desktop.appearanceDarkChromeTheme.fonts]
-code = '"JetBrainsMono Nerd Font Mono"'
+code = '"JetBrainsMono Nerd Font"'
 
 [agents]
 enabled = true

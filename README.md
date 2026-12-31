@@ -1,5 +1,5 @@
 <div align="center">
-  <img alt="Banner" src="banner.png">
+  <img alt="Banner" src="docs/banner.png">
   <br>
   <br>
   <a href="https://dennise.me"><kbd> <br> <span>🌐 My Website</span> <br> </kbd></a> •

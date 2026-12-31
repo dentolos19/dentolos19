@@ -6,6 +6,7 @@
       "antigravity-cli",
       "awscli",
       "azure-cli",
+      "coreutils",
       "ffmpeg",
       "font-jetbrains-mono-nerd-font",
       "gcloud-cli",
@@ -21,7 +22,6 @@
       "starship",
       "uv"
     ],
-    "brewMacos": ["coreutils"],
     "bun": [
       "@anthropic-ai/claude-code",
       "@infisical/cli",
@@ -32,6 +32,27 @@
       "eas-cli",
       "neon",
       "skills"
+    ],
+    "bunLinux": ["@gitkraken/gk", "@railway/cli"],
+    "pacman": [
+      "antigravity-cli",
+      "aws-cli-v2",
+      "azure-cli",
+      "bun",
+      "clang",
+      "ffmpeg",
+      "git-lfs",
+      "github-cli",
+      "google-cloud-cli",
+      "jq",
+      "just",
+      "just-lsp",
+      "lld",
+      "nodejs",
+      "npm",
+      "starship",
+      "ttf-jetbrains-mono-nerd",
+      "uv"
     ]
   },
   "installers": {
@@ -66,6 +87,50 @@
       "ronykax/skills": ["draw-icons"],
       "shadcn-ui/ui": ["shadcn"],
       "trailofbits/skills": ["sharp-edges"]
+    }
+  },
+  "files": {
+    "Shell": {
+      "configs/.personal": "~/.personal",
+      ".editorconfig": "~/.editorconfig"
+    },
+    "Agent instructions": {
+      "AGENTS.md": "~/.agents/AGENTS.md"
+    },
+    "Antigravity": {
+      "AGENTS.md": "~/.gemini/GEMINI.md",
+      "configs/antigravity/config.json": "~/.gemini/config/config.json",
+      "configs/antigravity/settings.json": "~/.gemini/antigravity-cli/settings.json"
+    },
+    "Codex": {
+      "AGENTS.md": "~/.codex/AGENTS.md",
+      "configs/codex/config.toml": "~/.codex/config.toml"
+    },
+    "Claude": {
+      "AGENTS.md": "~/.claude/CLAUDE.md",
+      "configs/claude/settings.json": "~/.claude/settings.json",
+      "configs/claude/desktop.json": {
+        "Linux": "~/.config/Claude/claude_desktop_config.json",
+        "Darwin": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      }
+    },
+    "OpenCode": {
+      "AGENTS.md": "~/.config/opencode/AGENTS.md",
+      "configs/opencode/opencode.json": { "path": "~/.config/opencode/opencode.json", "replace": true },
+      "configs/opencode/cli.json": { "path": "~/.config/opencode/cli.json", "replace": true }
+    },
+    "T3 Code": {
+      "configs/t3code/themes": "~/.t3/userdata/themes",
+      "configs/t3code/settings.json": "~/.t3/userdata/settings.json",
+      "configs/t3code/client.json": "~/.t3/userdata/client-settings.json"
+    },
+    "Git": {
+      "configs/git/.gitconfig": "~/.gitconfig",
+      "configs/git/.gitconfig.work": "~/.config/git/work.gitconfig",
+      "configs/git/allowed_signers": "~/.config/git/allowed_signers"
+    },
+    "Playwright": {
+      "configs/playwright.json": { "path": "~/.playwright/cli.config.json", "replace": true }
     }
   },
   "sync": {

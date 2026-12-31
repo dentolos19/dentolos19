@@ -87,7 +87,7 @@ Closes #<number>
 
 ## Releases
 
-- Tag each release `release/vX.Y.Z` and title it `Release X.Y.Z`. Milestone tags, such as `submission` or `iteration/<name>`, sit alongside release tags.
+- Tag each release `release/vX.Y.Z` and title it `Release X.Y.Z`. Rolling prerelease tags (`release/preview`, `release/dev`) and milestone tags (`submission`, `iteration/<name>`) sit alongside versioned release tags.
 - Add an optional intro line above `## 🎉 What's Changed` to thank contributors or warn about a big update.
 - Start each bullet with a past-tense verb (`Added`, `Fixed`, `Updated`), wrap code names in backticks, and reference issue or PR numbers in parentheses like `(#25)`.
 - Include `### ⚠️ Breaking Changes` only when there are breaking changes.

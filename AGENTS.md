@@ -33,7 +33,7 @@ Use Denizen's MCP server as the memory that all of my agents share: search it wi
 ## Notes
 
 - Create worktrees centrally at `~/.worktrees/<repo>/<branch>`.
-- When running separate worktrees concurrently, use separate local ports, Docker services, and other isolated resources to avoid running conflicts.
+- When running separate worktrees concurrently, use separate local ports per service and worktrees. Starting at 3000, +1 per service, and +100 per worktree.
 - When running multiple subagents, isolate concurrent edits in worktrees, rebase them back onto the current branch and do not merge, and clean up afterwards.
 - In T3 Code, be aware of the other running threads in the same project. There might be some conflicts in work done or files changed.
 - For my skills, there are external skills being referenced and credited. They might get updated at some point, so let the user know about it when it comes.
@@ -43,7 +43,7 @@ Use Denizen's MCP server as the memory that all of my agents share: search it wi
 Every session has these variables, which you can use to access my services. Use the service's CLI first and its API for what the CLI cannot do. The CLIs read these variables on their own, so do not log in or pass the values as arguments. If a command asks you to log in, the variable is missing or expired, so tell me. Never print their values.
 
 - `ALCHEMY_PASSWORD`: Encrypts the secrets in my personal Alchemy state store at `state.dennise.me`.
-- `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`: For managing Cloudflare resources like Workers, D1, R2, etc. Use `cf`, and find commands with `cf cli search "<task>"`.
+- `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`: For managing Cloudflare resources. Use `cf`, and find commands with `cf cli search "<task>"`.
 - `RAILWAY_API_TOKEN`: For managing Railway for services and deployments. Alternative to Cloudflare. Use `railway`.
 - `INFISICAL_TOKEN`: For managing Infisical secrets for my personal projects. Use `infisical`, and pass the project with `--projectId`.
 - `NEON_API_KEY`: For managing Neon projects with Postgres and S3 buckets. Use `neon`.
