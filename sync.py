@@ -1,4 +1,5 @@
 # /// script
+# requires-python = ">=3.10"
 # dependencies = ["onepassword-sdk>=0.4.2", "tomlkit>=0.15.2"]
 # ///
 
@@ -52,7 +53,7 @@ SKILL_PATHS = (
     HOME_PATH / ".gemini" / "config" / "skills",
 )
 
-IGNORED_FILES = set(setup.SETTINGS["sync"]["ignoredFiles"])
+IGNORED_FILES = {".DS_Store", "Desktop.ini", "Thumbs.db", "__pycache__"}
 
 PLACEHOLDER = re.compile(r"\{env:([^}]+)\}")
 SECRET_NAME = re.compile(r"api_?key|token|secret|password|credential|authorization|bearer", re.IGNORECASE)
@@ -269,10 +270,7 @@ def write_file(path: Path, content: str | bytes, *, private: bool = False):
 
 
 def read_source(source: str):
-    # The MCP servers moved to T3 Code, so the mcp.json files are gone. Reading them as empty lets a sync remove the old
-    # servers from machines that still have them.
-    path = setup.CONFIG_PATH / source
-    return parse(source, path.read_bytes()) if path.is_file() else {}
+    return parse(source, (setup.CONFIG_PATH / source).read_bytes())
 
 
 def get_targets():
@@ -280,10 +278,6 @@ def get_targets():
         Target(source.removeprefix("configs/"), live, whole=not setup.is_merged(source))
         for source, live in FILES
         if source.endswith((".json", ".toml"))
-    ]
-    targets += [
-        Target("antigravity/mcp.json", HOME_PATH / ".gemini" / "config" / "mcp_config.json"),
-        Target("claude/mcp.json", HOME_PATH / ".claude.json"),
     ]
 
     gitkraken_path = HOME_PATH / ".gitkraken"
@@ -302,12 +296,7 @@ def get_targets():
 
 
 def is_local(source: str, setting: str):
-    """
-    Check for machine, account, plugin, and runtime state, which is never pulled, removed, or listed.
-
-    The patterns for claude/mcp.json match everything except mcpServers, because the rest of ~/.claude.json is Claude
-    Code's own state.
-    """
+    """Check for machine, account, plugin, and runtime state, which is never pulled, removed, or listed."""
     return any(
         fnmatch(setting, pattern)
         for source_pattern, patterns in setup.SETTINGS["sync"]["localSettings"].items()

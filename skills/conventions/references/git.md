@@ -2,29 +2,25 @@
 
 ## Commits
 
-Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), even when the older history in one of my repositories does not.
+Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) even if older repo history does not.
 
-- Write the subject as `<type>(<scope>): <description>`, such as `docs: add README.md` or `feat(auth): support passkeys`. The scope is optional and names the part of the codebase that changed.
-- Use `feat` for new features and `fix` for bug fixes. Otherwise, use `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`.
-- Write the description as an imperative action, starting in lowercase and without a trailing period.
-- Mark breaking changes with `!` before the colon, such as `feat(api)!: remove v1 endpoints`. Add a `BREAKING CHANGE: <description>` footer when the subject does not explain what broke or how to migrate.
-- Add a body when the subject alone does not explain the change: one or two short paragraphs on what changed and why, in plain language.
-- Do not hard-wrap the body. Write each paragraph on a single line.
+- **Subject**: `<type>(<scope>): <description>` (optional scope; imperative, lowercase start, no trailing period), such as `docs: add README.md` or `feat(auth): support passkeys`.
+- **Types**: `feat` (new features), `fix` (bug fixes), `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- **Breaking Changes**: Add `!` before `:` (such as `feat(api)!: remove v1 endpoints`), plus a `BREAKING CHANGE: <description>` footer when migration or impact needs explanation.
+- **Body**: Add one or two short plain-language paragraphs when the subject alone is not enough; never hard-wrap (keep each paragraph on one line).
 
 ## Branches
 
-Follow [Conventional Branch](https://conventionalbranch.org/) when creating a branch, with additional types.
+Follow [Conventional Branch](https://conventionalbranch.org/) with extra types.
 
-- Name it `<type>/<description>`, such as `feature/add-login-page` or `fix/issue-25-header-overlap`. Include the issue number when there is one.
-- Use `feature` for new features, `fix` for bug fixes, `security` for security fixes, `hotfix` for other urgent fixes, `prepare` for preparing a release (`prepare/v1.2.0`), and `chore` for everything else.
-- Use only lowercase letters, numbers, and single hyphens between words. Use dots only in version numbers.
-- Keep `main` as the trunk branch, without a prefix.
+- **Format**: `<type>/<description>` in lowercase, numbers, and single hyphens (dots only in versions), including issue numbers when present (such as `feature/add-login-page` or `fix/issue-25-header-overlap`).
+- **Types**: `feature`, `fix`, `security`, `hotfix`, `prepare` (release prep, such as `prepare/v1.2.0`), `chore`.
+- **Trunk**: Keep `main` without a prefix.
 
 ## Issues
 
-- Write issue titles in Title Case describing the feature or bug.
-- Keep descriptions approachable rather than overly technical.
-- Wrap code names in backticks and reference related issues or PRs in parentheses like `(#25)`.
+- Use Title Case titles describing the feature or bug.
+- Keep descriptions approachable, wrap code names in backticks, and reference issues/PRs in parentheses like `(#25)`.
 
 ### Feature Template
 
@@ -60,10 +56,9 @@ Follow [Conventional Branch](https://conventionalbranch.org/) when creating a br
 
 ## Pull Requests
 
-- Write PR titles in Title Case as a feature or a fix, like `Case Region Improvements` or `Agentic Integration`.
-- Keep descriptions approachable rather than overly technical.
-- Start each change bullet with a past-tense verb (`Added`, `Fixed`, `Updated`), wrap code names in backticks, and reference issues in parentheses like `(#25)`.
-- Include `### Breaking Changes` only when there are breaking changes.
+- Use Title Case titles describing the feature or fix (such as `Case Region Improvements` or `Agentic Integration`).
+- Keep descriptions approachable; start change bullets with past-tense verbs (`Added`, `Fixed`, `Updated`), wrap code names in backticks, and reference issues like `(#25)`.
+- Include `### Breaking Changes` only when breaking changes exist.
 
 ### Template
 
@@ -87,11 +82,8 @@ Closes #<number>
 
 ## Releases
 
-- Tag each release `release/vX.Y.Z` and title it `Release X.Y.Z`. Rolling prerelease tags (`release/preview`, `release/dev`) and milestone tags (`submission`, `iteration/<name>`) sit alongside versioned release tags.
-- Add an optional intro line above `## 🎉 What's Changed` to thank contributors or warn about a big update.
-- Start each bullet with a past-tense verb (`Added`, `Fixed`, `Updated`), wrap code names in backticks, and reference issue or PR numbers in parentheses like `(#25)`.
-- Include `### ⚠️ Breaking Changes` only when there are breaking changes.
-- Close with the full comparison link.
+- **Tags and Titles**: Tag `release/vX.Y.Z` and title `Release X.Y.Z`; rolling prereleases (`release/preview`, `release/dev`) and milestones (`submission`, `iteration/<name>`) sit alongside them.
+- **Notes**: Optional intro line above `## 🎉 What's Changed`; past-tense bullets (`Added`, `Fixed`, `Updated`) with backticked code names and `(#25)` refs; include `### ⚠️ Breaking Changes` only when applicable; end with the full comparison link.
 
 ### Template
 
@@ -113,12 +105,12 @@ Closes #<number>
 
 ## GitHub
 
-- Set the about description to a short, direct, one-sentence description of the product or purpose.
-- Set the homepage to a verified public project URL, such as the custom domain declared by its deployment configuration.
-- For topics, use lowercase, single-word topics. Include languages, major frameworks, platforms, and concise product-domain terms. Add `concept` to [concept projects](projects.md#projects).
-- Remove stale, misspelled, redundant, or speculative topics when replacing the topic set. Do not include frameworks the repository does not depend on, redundant tags like `web`, or incidental ones like `css`.
-- Enable secret scanning and push protection for eligible repositories.
-- Add `.github/SECURITY.md` (`# Security Policy`) covering private email reporting, and supported versions.
-- To update settings on an archived repository, unarchive it, apply the edits, and archive it again. GitHub disables push protection when a repository is archived, so secret scanning alone is the expected state for archived repositories.
+- **About**: One short, direct sentence on the product or purpose.
+- **Homepage**: Verified public project URL (such as its deployed custom domain).
+- **Topics**: Lowercase, single-word topics only:
+  - Include languages, major frameworks, platforms, concise domain terms, and `concept` for [concept projects](projects.md#projects).
+  - Remove stale, misspelled, redundant (`web`), incidental (`css`), or unused framework topics.
+- **Security**: Enable secret scanning and push protection where eligible, and add `.github/SECURITY.md` (`# Security Policy`) covering private email reporting and supported versions.
+- **Archived Repositories**: Unarchive, edit, and re-archive to change settings; GitHub disables push protection on archive, so secret scanning alone is expected.
 
 For GitHub Actions workflows, see [Configuration](configuration.md#github-actions).

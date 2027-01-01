@@ -1,9 +1,10 @@
 # /// script
+# requires-python = ">=3.10"
 # dependencies = ["onepassword-sdk>=0.4.2", "tomlkit>=0.15.2"]
 # ///
 
 """
-Set up this machine from this repository. The packages, installers, skills, and files are listed in config.json.
+Set up this machine from this repository. The packages, tools, skills, and files are listed in config.json.
 
 Linux uses dnf, as on Fedora, and Homebrew for what Fedora does not have or has only in a limited version, such as
 ffmpeg. macOS only uses Homebrew. On a new machine, run install.sh, which installs what this script needs, asks for the
@@ -260,7 +261,7 @@ def get_homebrew():
 
     # The installer asks questions, so its output stays visible.
     clear_line()
-    url = SETTINGS["installers"]["homebrew"]
+    url = "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
     install_command = f'exec {shlex.quote(bash)} -c "$({shlex.quote(curl)} -fsSL {shlex.quote(url)})"'
     subprocess.run([bash, "-c", install_command], check=True)
 
@@ -282,7 +283,7 @@ def run_command(command: list[str], *, env: dict[str, str] | None = None, stdin:
         raise
 
 
-def run_script(url: str, *, shell: str = "bash", env: dict[str, str]):
+def run_script(url: str, *, shell: str, env: dict[str, str]):
     bash = shutil.which("bash")
     if not bash or not shutil.which("curl"):
         raise OSError(f"Bash and curl are required to run {url}.")
@@ -337,8 +338,13 @@ def get_files(name: str):
     return files
 
 
-# The other apps that list AGENTS.md get a link to this copy.
-INSTRUCTIONS_PATH = get_files("Agent instructions")["AGENTS.md"]
+def find_file(source: str):
+    """Return the first live path that config.json lists for a file, whatever the app is called there."""
+    return next((files[source] for files in map(get_files, SETTINGS["files"]) if source in files), None)
+
+
+# The first app that lists AGENTS.md gets the copy, and the others get a link to it.
+INSTRUCTIONS_PATH = find_file("AGENTS.md")
 
 
 def is_merged(source: str):
@@ -374,10 +380,6 @@ def install_packages():
                 run_command(command, env={**os.environ, **(env or {})})
             except subprocess.CalledProcessError:
                 step.status, step.detail = "warning", "could not be updated; kept the installed version"
-
-    def install_tool(name: str, url: str, *, shell: str = "bash", env: dict[str, str] | None = None):
-        with show_step(name, "installing", "installed", status="installed"):
-            run_script(url, shell=shell, env=env or {})
 
     def install_brew():
         print_heading("Homebrew")
@@ -451,7 +453,7 @@ def install_packages():
             return
 
         # These are the steps from https://support.1password.com/install-linux/.
-        url = SETTINGS["installers"]["onepassword"]
+        url = "https://downloads.1password.com/linux"
         key_url = f"{url}/keys/1password.asc"
         repository = (
             f"[1password]\nname=1Password Stable Channel\nbaseurl={url}/rpm/stable/$basearch\n"
@@ -484,47 +486,24 @@ def install_packages():
         if bun_bin.is_dir():
             os.environ["PATH"] = f"{bun_bin}{os.pathsep}{os.environ.get('PATH', '')}"
 
-    def install_composio():
-        local_bin = Path.home() / ".local" / "bin"
-        if str(local_bin) not in os.environ.get("PATH", "").split(os.pathsep):
-            os.environ["PATH"] = f"{local_bin}{os.pathsep}{os.environ.get('PATH', '')}"
+    def install_tools(*, desktop: bool):
+        for name, tool in SETTINGS["tools"].items():
+            if tool.get("desktop", False) != desktop:
+                continue
 
-        env = {"COMPOSIO_INSTALL_SHELL": "none", "COMPOSIO_INSTALL_PLUGINS": "0"}
-        if shutil.which("composio"):
-            update_tool("Composio CLI", ["composio", "upgrade"], env=env)
-        else:
-            install_tool("Composio CLI", SETTINGS["installers"]["composio"], env=env)
+            path = Path(tool["path"]).expanduser()
+            if str(path.parent) not in os.environ.get("PATH", "").split(os.pathsep):
+                os.environ["PATH"] = f"{path.parent}{os.pathsep}{os.environ.get('PATH', '')}"
 
-    def install_cua():
-        local_bin = Path.home() / ".local" / "bin"
-        if str(local_bin) not in os.environ.get("PATH", "").split(os.pathsep):
-            os.environ["PATH"] = f"{local_bin}{os.pathsep}{os.environ.get('PATH', '')}"
-
-        env = {"CUA_DRIVER_NO_MODIFY_PATH": "1", "CUA_DRIVER_NO_CONNECT": "1", "CUA_DRIVER_NO_TEST": "1"}
-        if shutil.which("cua-driver"):
-            update_tool("Cua Driver", ["cua-driver", "update", "--apply"], env=env)
-        else:
-            install_tool("Cua Driver", SETTINGS["installers"]["cua"], env=env)
-
-    def install_blood():
-        blood_bin = Path.home() / ".blood" / "bin"
-        if str(blood_bin) not in os.environ.get("PATH", "").split(os.pathsep):
-            os.environ["PATH"] = f"{blood_bin}{os.pathsep}{os.environ.get('PATH', '')}"
-
-        if shutil.which("blood"):
-            update_tool("Blood", ["blood", "update"])
-        else:
-            install_tool("Blood", SETTINGS["installers"]["blood"], shell="sh")
-
-    def install_bloodshot():
-        # Bloodshot refuses to update a copy that a package manager installed.
-        bloodshot = Path.home() / ".local" / "bin" / "bloodshot"
-        if bloodshot.is_file():
-            update_tool("Bloodshot", [str(bloodshot), "update"])
-        elif shutil.which("bloodshot"):
-            print_step("skipped", "Bloodshot", "managed by a package manager")
-        else:
-            install_tool("Bloodshot", SETTINGS["installers"]["bloodshot"], shell="sh")
+            env = tool.get("env", {})
+            if path.is_file():
+                update_tool(name, [str(path), *tool["update"]], env=env)
+            elif shutil.which(path.name):
+                # A copy from a package manager is updated there, and Bloodshot refuses to update one itself.
+                print_step("skipped", name, "managed by a package manager")
+            else:
+                with show_step(name, "installing", "installed", status="installed"):
+                    run_script(tool["install"], shell=tool.get("shell", "bash"), env=env)
 
     def install_blender():
         uvx = shutil.which("uvx")
@@ -546,16 +525,14 @@ def install_packages():
     # These need a screen, so they are kept apart from what a headless development machine would also need.
     print_heading("Desktop")
     install_onepassword()
-    install_cua()
+    install_tools(desktop=True)
     install_blender()
 
     install_brew()
     install_bun()
 
     print_heading("Tools")
-    install_composio()
-    install_blood()
-    install_bloodshot()
+    install_tools(desktop=False)
 
 
 def install_configurations():
@@ -646,27 +623,34 @@ def install_configurations():
         temporary_path.replace(trust_store_path)
 
     def install_t3code():
-        settings_path = get_files("T3 Code")["configs/t3code/settings.json"]
+        settings_path = find_file("configs/t3code/settings.json")
+        if not settings_path:
+            return "skipped", "not in config.json"
+
         merge_json({"worktreesDirectory": str(home_path / ".worktrees")}, settings_path)
 
     def install_git():
-        files = get_files("Git")
-        gitconfig_path = str(files["configs/git/.gitconfig"])
+        gitconfig_path = find_file("configs/git/.gitconfig")
+        if not gitconfig_path:
+            return "skipped", "not in config.json"
+
         if platform.system() == "Darwin":
             run_command(
                 [
                     "git",
                     "config",
                     "--file",
-                    gitconfig_path,
+                    str(gitconfig_path),
                     "gpg.ssh.program",
                     "/Applications/1Password.app/Contents/MacOS/op-ssh-sign",
                 ]
             )
 
-        work_path = files.get("configs/git/.gitconfig.work")
+        work_path = find_file("configs/git/.gitconfig.work")
         if work_path:
-            run_command(["git", "config", "--file", gitconfig_path, "includeIf.gitdir:~/Work/.path", str(work_path)])
+            run_command(
+                ["git", "config", "--file", str(gitconfig_path), "includeIf.gitdir:~/Work/.path", str(work_path)]
+            )
 
     def install_infisical():
         infisical = shutil.which("infisical")

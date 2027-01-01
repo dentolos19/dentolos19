@@ -2,7 +2,7 @@
 
 ## Icons
 
-Keep one SVG logo, `icon.svg`, as the source and generate the other icons from it, so that only one file is ever edited. Put every file in `public/`. In a monorepo, use the web app's `public/`.
+Keep `icon.svg` as the single source and generate all other icons into `public/` (the web app's `public/` in monorepos).
 
 | File                   | Size                       | Purpose                                               |
 | ---------------------- | -------------------------- | ----------------------------------------------------- |
@@ -14,38 +14,37 @@ Keep one SVG logo, `icon.svg`, as the source and generate the other icons from i
 | `apple-touch-icon.png` | 180x180                    | iOS home screens                                      |
 | `preview.png`          | 1200x630                   | Link previews                                         |
 
-- **Logo**: Draw `icon.svg` on a 512x512 canvas as one flat mark of two to four colors on a solid background with a corner radius of 112. Keep it readable at 16 px, without small text, thin lines, or shading. When the logo exists only as an image, redraw it.
-- **Cropped Icons**: For `icon-maskable.png` and `apple-touch-icon.png`, use the same background without rounded corners, because Android and iOS crop the edges themselves. Scale the mark to 80% in the maskable icon and 90% in the Apple one.
-- **Link Preview**: Match the [banner](documentation.md#banner) in `preview.png`, with the same background and logo, a small project name (34 px), and the home page's headline (72 px) below it.
-- **Links**: Link `favicon.ico`, `icon-192.png`, `icon.svg`, `apple-touch-icon.png`, and `site.webmanifest` from every page. Google does not support SVG favicons and recommends one larger than 48 px, so keep `icon-192.png` linked and not only in the manifest.
-- **Manifest**: In `site.webmanifest`, set the name, short name, a `start_url` of `/`, the app's own theme and background colors, and `standalone` display. List `icon-192.png`, `icon.png`, and `icon-maskable.png`, the last with `"purpose": "maskable"`.
-- **Desktop Apps**: For an `.ico` loaded through SDL or pygame, store plain bitmaps, largest first. PNGs inside it fail with `Unsupported ICO bitmap format`, and only the first image is used.
+- **Logo**: Draw `icon.svg` on a 512x512 canvas — one flat mark (2–4 colors) on a solid background with corner radius 112, legible at 16 px (no small text, thin lines, or shading). Redraw raster-only logos.
+- **Cropped Icons**: Use the same solid background with square corners (OSes crop edges); scale the mark to 80% in `icon-maskable.png` and 90% in `apple-touch-icon.png`.
+- **Link Preview**: Match the [banner](documentation.md#banner) in `preview.png` (same background and logo), with a 34 px project name and 72 px home headline below.
+- **Links**: Link `favicon.ico`, `icon-192.png`, `icon.svg`, `apple-touch-icon.png`, and `site.webmanifest` on every page (keep `icon-192.png` linked directly since Google ignores SVG favicons and wants >48 px).
+- **Manifest**: In `site.webmanifest`, set `name`, `short_name`, `start_url: "/"`, theme/background colors, `display: "standalone"`, and icons `icon-192.png`, `icon.png`, and `icon-maskable.png` (`"purpose": "maskable"`).
+- **Desktop `.ico`**: For SDL/pygame, store plain bitmaps largest first (PNG frames fail with `Unsupported ICO bitmap format` and only the first image loads).
 
 ## Search
 
-- **Default**: Every page is `noindex` until it opts in, so a new or private page never reaches search results by accident. Keep error pages, account pages, and user profiles `noindex`.
-- **Public Pages**: Opt in only pages that anyone can open without an account. Give each one `index, follow, max-image-preview:large`, its own title and description, a canonical link, and a matching `og:url`.
-- **Titles**: Use `<Page> | <App>`. The home page uses `<App>: <What It Does>` and adds `WebSite` structured data.
-- **Link Previews**: Give every page Open Graph tags with `preview.png` and its alt text, and a `summary_large_image` Twitter card.
-- **Robots**: In `public/robots.txt`, allow everything except `/api/` and link the sitemap. Do not block `noindex` pages there, because crawlers must open a page to see the tag.
-- **Sitemap**: List every public page with a fixed address in `public/sitemap.xml`, and update it in the same change as the page. Leave out user-created pages whose address holds an ID.
+- **Default**: Set `noindex` on every page by default (especially error, account, and profile pages) so private pages never get indexed by accident.
+- **Public Pages**: Opt in only unauthenticated public pages with `index, follow, max-image-preview:large`, unique title/description, canonical link, and matching `og:url`.
+- **Titles**: `<Page> | <App>`; home page uses `<App>: <What It Does>` plus `WebSite` structured data.
+- **Link Previews**: Include Open Graph tags (`preview.png` + alt text) and `summary_large_image` Twitter card on every page.
+- **Robots**: In `public/robots.txt`, allow everything except `/api/` and link the sitemap; never block `noindex` pages (crawlers must read the tag).
+- **Sitemap**: List every fixed-URL public page in `public/sitemap.xml` (omit ID-based user pages) and update it alongside page changes.
 
 ## Implementation
 
-- **TanStack Start**: Copy [seo.ts](../scripts/seo.ts) to `src/lib/seo.ts`, fill in `site`, and remove the helpers that the app does not use. Spread `siteMeta` and `siteLinks` into the root route's `head`. Use `homeHead` on the home page, `publicHead` on other public pages, and `pageHead` on the rest.
-- **Other Frameworks**: Produce the same tags in the shared base template or build step, and keep the list of public pages in one place.
+- **TanStack Start**: Copy [seo.ts](../examples/seo.ts) to `src/lib/seo.ts`, configure `site`, remove unused helpers, spread `siteMeta`/`siteLinks` in the root route `head`, and use `homeHead`, `publicHead`, or `pageHead`.
+- **Other Frameworks**: Emit the same tags in the base template or build step with one central list of public pages.
 
 ## Verification
 
-Check the rendered HTML, not only the source: one public page has a single `index` robots tag and a canonical link, one private page has `noindex`, and every linked icon loads.
-
-Some tools show icons from Google's favicon cache, which stays empty until Google crawls the site. When the files load correctly, do not change them to fix a missing icon there.
+- Verify rendered HTML (not just source): one public page has a single `index` robots tag and canonical link, one private page has `noindex`, and all linked icons load.
+- Ignore empty results from Google's favicon cache when files load properly; it updates only after Google crawls.
 
 ## Browser Storage
 
-- **Names**: Use `<app>.<camelCaseName>` for local storage, session storage, and cookies, such as `acme.cart` or `acme.accessToken`. Match the app's domain in lowercase without separators, such as `acmeshop`. Put IDs and sub-parts after another dot, such as `acme.chat.<id>`.
-- **Libraries**: Set the name wherever the library allows it, such as `storageKey` in next-themes, and `modeStorageKey` and `colorSchemeStorageKey` in MUI, on both `ThemeProvider` and `InitColorSchemeScript`. Leave names that a library or service fixes, such as those of Clerk, Google Analytics, and Cloudflare.
-- **Better Auth**: Set `advanced.cookies.session_token.name` to `<app>.sessionToken`, and `advanced.cookiePrefix` to `<app>` for its other cookies. Keep the `__Secure-` that it adds in front on HTTPS, because browsers then refuse the cookie unless it is sent securely.
-- **Session Tokens**: Keep them in `HttpOnly`, `Secure`, `SameSite` cookies that the server sets, never in local storage. Reject changes and live connections from another origin on the server too, because `SameSite` treats every subdomain of a domain as the same site.
-- **Unused Values**: Do not store what nothing reads. The shadcn/ui sidebar writes a `sidebar_state` cookie by default, so remove that code unless the server reads it.
-- **Renaming**: Move only data that people would miss, such as carts, progress, and chats, in one small file with a removal date. Let preferences reset and sign-ins end once instead of accepting both names.
+- **Names**: Use `<app>.<camelCaseName>` (lowercase domain without separators, such as `acmeshop`, e.g., `acme.cart`, `acme.accessToken`, `acme.chat.<id>`) for local storage, session storage, and cookies.
+- **Libraries**: Configure custom names where supported (`storageKey` in next-themes; `modeStorageKey` and `colorSchemeStorageKey` on both `ThemeProvider` and `InitColorSchemeScript` in MUI); leave fixed third-party names (Clerk, Google Analytics, Cloudflare) alone.
+- **Better Auth**: Set `advanced.cookies.session_token.name` to `<app>.sessionToken` and `advanced.cookiePrefix` to `<app>`, keeping `__Secure-` on HTTPS.
+- **Session Tokens**: Store only in server-set `HttpOnly`, `Secure`, `SameSite` cookies (never local storage), and reject cross-origin mutations and live connections server-side (`SameSite` treats subdomains as same site).
+- **Unused Values**: Remove storage writes nothing reads (such as shadcn/ui's default `sidebar_state` cookie).
+- **Renaming**: Migrate only user-valued data (carts, progress, chats) via one small file with a removal date; let preferences reset and sign-ins expire once.

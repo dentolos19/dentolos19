@@ -4,31 +4,31 @@
 
 ### TypeScript
 
-- [**TanStack Start**](https://tanstack.com/start/latest): Full-stack web applications with routing, server rendering, and server functions.
-- [**TanStack Libraries**](https://tanstack.com): Routing, data fetching, forms, tables, and related application needs.
-- [**React**](https://react.dev): Prefer URL state for values that should be shareable or persistent.
-- [**shadcn/ui**](https://ui.shadcn.com/docs): Reusable components whose source lives in the project and can be customized.
-- [**Drizzle ORM**](https://orm.drizzle.team/docs/overview): Typed schemas, queries, and migrations; use plural table names and singular variables.
-- [**Bun**](https://bun.sh/docs): Manage dependencies, runtime, and native linting, formatting, type checking, and testing.
+- [**TanStack Start**](https://tanstack.com/start/latest): Full-stack web apps with routing, SSR, and server functions.
+- [**TanStack Libraries**](https://tanstack.com): Routing, data fetching, forms, tables, and related needs.
+- [**React**](https://react.dev): Prefer URL state for shareable or persistent values.
+- [**shadcn/ui**](https://ui.shadcn.com/docs): Customizable in-repo UI components.
+- [**Drizzle ORM**](https://orm.drizzle.team/docs/overview): Typed schemas, queries, and migrations (plural table names, singular variables).
+- [**Bun**](https://bun.sh/docs): Dependencies, runtime, and native lint, format, type check, and test.
 
 ### Python
 
 - [**uv**](https://docs.astral.sh/uv): Python versions, environments, dependencies, and lockfiles.
-- [**ty**](https://docs.astral.sh/ty): Python type checking without running the application.
-- [**Ruff**](https://docs.astral.sh/ruff): Python formatting and linting.
+- [**ty**](https://docs.astral.sh/ty): Static type checking.
+- [**Ruff**](https://docs.astral.sh/ruff): Formatting and linting.
 
 ### Services
 
-- [**Alchemy**](https://alchemy.run): Infrastructure and deployments declared in TypeScript.
-- [**Cloudflare**](https://developers.cloudflare.com): Workers and resources declared with Alchemy.
-- [**Infisical**](https://infisical.com/docs): Application secrets, in one project per application.
-- [**Neon**](https://neon.com/docs): Postgres hosting with database branching for isolated development.
+- [**Alchemy**](https://alchemy.run): TypeScript infrastructure and deployments.
+- [**Cloudflare**](https://developers.cloudflare.com): Workers and resources managed with Alchemy.
+- [**Infisical**](https://infisical.com/docs): Secrets, one project per app.
+- [**Neon**](https://neon.com/docs): Postgres with database branching.
 
 ## Projects
 
-A concept project was made for a school project or a problem statement, such as a hackathon, and is not meant for real use. Anything else is a real app and gets neither label. Ask when the origin is unclear, or when a competition project may have become a real app.
+Concept projects are built for school or hackathons and are not for real use; real apps get no label. Ask when origin is unclear or a competition project may have become real.
 
-- **Banner**: Show `Concept app. Not for use in real situations.` in a slim strip fixed to the bottom of every page, styled with the app's own colors. Keep it visible, and make full-height layouts, dialogs, and anything pinned to the bottom leave room for it.
+- **Banner**: Fixed slim bottom strip reading `Concept app. Not for use in real situations.` in the app's colors; keep it visible and reserve bottom space in full-height layouts, dialogs, and pinned elements.
 - **Repository**: Add the `concept` topic on GitHub.
 
 ## Layouts
@@ -75,11 +75,12 @@ Add `scripts/` only when a project has [Python scripts](configuration.md#scripts
 `-- <other project files>
 ```
 
-Put runnable apps in `apps/<name>/` and shared code in `packages/<name>/`. Use a root `package.json` with Bun `workspaces` (`apps/*`, `packages/*`) and a single lockfile; Python apps keep their own `pyproject.toml` or join a `uv` workspace, and .NET apps stay out of the Bun workspaces (add a `*.slnx` file at the root when there is a .NET app).
-
-Each app follows its own TypeScript, Python, .NET, or Blood Application layout with its own `Justfile`, and does not repeat `.editorconfig`, `.vscode/`, or `.github/`, which live at the root. Root `Justfile` recipes such as `setup`, `start`, `check`, `test`, and `deploy` call each app's recipes (for example, `just apps/server/check`).
-
-Do not nest files in a folder that repeats the app's or package's name. In `apps/chat/`, use `src/components/` and `src/lib/` directly, not `src/components/chat/`. The same applies when splitting an app out of a larger one: move its files up a level.
+- **Workspaces**: Put runnable apps in `apps/<name>/` and shared code in `packages/<name>/`.
+  - Root `package.json` uses Bun `workspaces` (`apps/*`, `packages/*`) with one lockfile.
+  - Python apps keep their own `pyproject.toml` or join a `uv` workspace.
+  - .NET apps stay out of Bun workspaces and add a root `*.slnx`.
+- **App Layouts**: Each app follows its TypeScript, Python, .NET, or Blood layout with its own `Justfile` without repeating root `.editorconfig`, `.vscode/`, or `.github/`. Root recipes (`setup`, `start`, `check`, `test`, `deploy`) invoke app recipes (such as `just apps/server/check`).
+- **No Redundant Nesting**: Do not repeat the app or package name inside `src/` (use `apps/chat/src/components/`, not `src/components/chat/`), including when extracting an app.
 
 ### TypeScript Application
 
@@ -145,6 +146,7 @@ Do not nest files in a folder that repeats the app's or package's name. In `apps
 |   |-- <feature>.blood
 |   `-- main.blood
 |-- tests/
+|   `-- <topic>_tests.blood
 |-- .editorconfig
 |-- Justfile
 |-- package.blood
@@ -152,15 +154,15 @@ Do not nest files in a folder that repeats the app's or package's name. In `apps
 `-- <other project files>
 ```
 
-- Create `native/`, `packaging/`, and `src/platform/` only when the project needs them.
-- `native/` holds C and Objective-C code linked by `package.blood` through `ffi`, used only for what Blood cannot do.
-- `packaging/<system>/` holds platform installer assets (such as `Info.plist`, `.icns`, `.desktop`, and `PKGBUILD`) read by `scripts/publishing.py`.
-- `src/platform/` holds modules that exist solely to integrate with a desktop environment or operating system (such as `gnome.blood`, `kde.blood`, and `tray.blood`); feature modules that only branch on the system in places stay in `src/`.
-- Files in subfolders of `src/` keep the package's namespace and need no `package.blood` of their own.
+- **Optional Folders**: Create `native/`, `packaging/`, and `src/platform/` only when needed.
+- **`native/`**: C and Objective-C linked by `package.blood` via `ffi`, only for what Blood cannot do.
+- **`packaging/<system>/`**: Platform installer assets (`Info.plist`, `.icns`, `.desktop`, `PKGBUILD`) read by `scripts/publishing.py`.
+- **`src/platform/`**: Modules solely for desktop or OS integration (`gnome.blood`, `kde.blood`, `tray.blood`); feature modules with occasional OS branches stay in `src/`.
+- **Namespaces**: Files in `src/` subfolders keep the package namespace and need no `package.blood`.
 
 ## Editor
 
-- In `.vscode/`, add a `Setup` task in `tasks.json` that runs `just setup` and a launch configuration in `launch.json` that runs `just start` with `Setup` as its `preLaunchTask`.
-- When the project serves a local URL, add a `serverReadyAction` to that launch configuration, with `openExternally` as its `action` and `%s` as its `uriFormat`, so that the main app opens in the browser once it is ready. Leave it out for projects with no local URL, such as desktop apps, extensions, and libraries.
-  - **Alchemy**: Set `pattern` to match the main app's key in the stack output, such as `url: '(https?://localhost:[0-9]+)'`. When the stack returns several apps, use the main app's own key instead of `url`.
-  - **Vite (Without Alchemy)**: Set `pattern` to `Local:\\s+(https?://localhost:[0-9]+)`.
+- **Tasks and Launch**: In `.vscode/`, add a `Setup` task (`tasks.json`) running `just setup` and a launch config (`launch.json`) running `just start` with `preLaunchTask: "Setup"`.
+- **Browser Auto-Open**: For local URL projects only (omit for desktop apps, extensions, libraries), add `serverReadyAction` (`action: "openExternally"`, `uriFormat: "%s"`):
+  - **Alchemy**: Match the main app's output key (such as `url: '(https?://localhost:[0-9]+)'`, or the main app's own key in multi-app stacks).
+  - **Vite (Without Alchemy)**: `Local:\\s+(https?://localhost:[0-9]+)`.

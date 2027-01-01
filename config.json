@@ -44,13 +44,32 @@
       "uv"
     ]
   },
-  "installers": {
-    "homebrew": "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh",
-    "onepassword": "https://downloads.1password.com/linux",
-    "composio": "https://composio.dev/install",
-    "cua": "https://cua.ai/driver/install.sh",
-    "blood": "https://blood-lang.org/install.sh",
-    "bloodshot": "https://anoma.ly/release/bloodshot/cli/stable/install"
+  "tools": {
+    "Cua Driver": {
+      "path": "~/.local/bin/cua-driver",
+      "install": "https://cua.ai/driver/install.sh",
+      "update": ["update", "--apply"],
+      "env": { "CUA_DRIVER_NO_MODIFY_PATH": "1", "CUA_DRIVER_NO_CONNECT": "1", "CUA_DRIVER_NO_TEST": "1" },
+      "desktop": true
+    },
+    "Composio CLI": {
+      "path": "~/.local/bin/composio",
+      "install": "https://composio.dev/install",
+      "update": ["upgrade"],
+      "env": { "COMPOSIO_INSTALL_SHELL": "none", "COMPOSIO_INSTALL_PLUGINS": "0" }
+    },
+    "Blood": {
+      "path": "~/.blood/bin/blood",
+      "install": "https://blood-lang.org/install.sh",
+      "shell": "sh",
+      "update": ["update"]
+    },
+    "Bloodshot": {
+      "path": "~/.local/bin/bloodshot",
+      "install": "https://anoma.ly/release/bloodshot/cli/stable/install",
+      "shell": "sh",
+      "update": ["update"]
+    }
   },
   "skills": {
     "agents": {
@@ -70,13 +89,13 @@
       "dietrichgebert/ponytail": ["ponytail"],
       "effect-ts/skills": ["effect-ts"],
       "getsentry/skills": ["gha-security-review", "security-review"],
-      "https://github.com/trycua/cua/tree/main/libs/cua-driver/rust/Skills": ["cua-driver"],
       "infisical/ai-skills": ["infisical-api", "infisical-setup"],
       "mattpocock/skills": ["grill-me", "grilling"],
       "microsoft/playwright-cli": ["playwright-cli"],
       "ronykax/skills": ["draw-icons"],
       "shadcn-ui/ui": ["shadcn"],
-      "trailofbits/skills": ["sharp-edges"]
+      "trailofbits/skills": ["sharp-edges"],
+      "trycua/cua": ["cua-driver"]
     }
   },
   "files": {
@@ -84,7 +103,7 @@
       "configs/.personal": "~/.personal",
       ".editorconfig": "~/.editorconfig"
     },
-    "Agent instructions": {
+    "Agent Instructions": {
       "AGENTS.md": "~/.agents/AGENTS.md"
     },
     "Antigravity": {
@@ -127,7 +146,6 @@
     }
   },
   "sync": {
-    "ignoredFiles": [".DS_Store", "Desktop.ini", "Thumbs.db", "__pycache__"],
     "localSettings": {
       "antigravity/config.json": [
         "plugins",
@@ -137,7 +155,6 @@
         "userSettings.remoteControlHostname"
       ],
       "antigravity/settings.json": ["trustedWorkspaces"],
-      "claude/mcp.json": ["[!m]*", "m[!c]*", "mcp[!S]*"],
       "claude/settings.json": ["enabledPlugins", "extraKnownMarketplaces"],
       "codex/config.toml": ["hooks", "marketplaces", "plugins", "projects", "tui"],
       "gitkraken/*": ["*"],
