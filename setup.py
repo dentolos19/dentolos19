@@ -5,14 +5,15 @@
 """
 Set up this machine from this repository. The packages, installers, skills, and files are listed in config.json.
 
-Linux uses pacman, as on Omarchy, and macOS uses Homebrew. On a new machine, create .env with OP_ACCOUNT_NAME or
-OP_SERVICE_ACCOUNT_TOKEN, then run the command in the Justfile with uv, which installs just as well.
+Linux uses dnf, as on Fedora, and Homebrew for what Fedora does not have or has only in a limited version, such as
+ffmpeg. macOS only uses Homebrew. On a new machine, run install.sh, which installs what this script needs, asks for the
+1Password sign-in, and runs it.
 
 Installs the packages, or updates the ones that are already installed, then installs the configurations and skills and
-updates everything else that Homebrew, Bun, and the skills CLI manage. Updating single packages can break Arch Linux, so
-pacman packages are only installed here and `omarchy update` updates them. Secrets come from 1Password and fill in the
-{env:...} placeholders in configs/. JSON and TOML files are merged, which keeps the settings that only exist on this
-machine, unless they are marked with replace. All other files are overwritten.
+updates everything else that DNF, Homebrew, Bun, and the skills CLI manage. Secrets come from 1Password and fill in the
+{env:...} placeholders in configs/. They load after the packages, which include the 1Password app. JSON and TOML files
+are merged, which keeps the settings that only exist on this machine, unless they are marked with replace. All other
+files are overwritten.
 """
 
 import asyncio
@@ -48,6 +49,7 @@ SUCCESS_COLOR = "\033[92m"
 WARNING_COLOR = "\033[93m"
 ERROR_COLOR = "\033[91m"
 
+STEP_WIDTH = 30
 STEP_STYLES = {
     "done": ("✓", SUCCESS_COLOR),
     "installed": ("+", INSTALL_COLOR),
@@ -56,9 +58,27 @@ STEP_STYLES = {
     "warning": ("!", WARNING_COLOR),
     "failed": ("✗", ERROR_COLOR),
 }
-STEP_WIDTH = 30
 
-BREW_PATHS = (Path("/opt/homebrew/bin/brew"), Path("/usr/local/bin/brew"))
+BREW_PATHS = (
+    Path("/home/linuxbrew/.linuxbrew/bin/brew"),
+    Path("/opt/homebrew/bin/brew"),
+    Path("/usr/local/bin/brew"),
+)
+
+ONEPASSWORD_PATH = Path("/Applications/1Password.app" if platform.system() == "Darwin" else "/opt/1Password")
+ONEPASSWORD_SETTINGS_PATH = (
+    Path.home() / "Library/Group Containers/2BUA8C4S2C.com.1password/Library/Application Support/1Password/Data"
+    if platform.system() == "Darwin"
+    else Path.home() / ".config" / "1Password"
+) / "settings/settings.json"
+
+# 1Password signs these settings, so they can only be turned on in the app.
+ONEPASSWORD_SWITCHES = {
+    "Use the SSH Agent": "sshAgent.enabled",
+    "Integrate with 1Password CLI": "developers.cliSharedLockState.enabled",
+    "Integrate with other apps": "developers.sdkSharedLockState.enabled",
+    "Integrate with MCP clients": "developers.mcpIntegration.enabled",
+}
 
 ### Utilities ###
 
@@ -252,9 +272,9 @@ def get_homebrew():
     return brew
 
 
-def run_command(command: list[str], *, env: dict[str, str] | None = None):
+def run_command(command: list[str], *, env: dict[str, str] | None = None, stdin: str | None = None):
     try:
-        subprocess.run(command, check=True, capture_output=True, text=True, env=env)
+        subprocess.run(command, check=True, capture_output=True, text=True, env=env, input=stdin)
     except subprocess.CalledProcessError as error:
         clear_line()
         print(error.stdout, end="", file=sys.stderr)
@@ -373,6 +393,8 @@ def install_packages():
         outdated_packages = list_packages("outdated", "--quiet", "--greedy-auto-updates")
 
         packages = SETTINGS["packages"]["brew"]
+        if platform.system() == "Darwin":
+            packages = [*packages, *SETTINGS["packages"]["brewMacos"]]
         for package in packages:
             if package not in installed_packages:
                 with show_step(package, "installing", "installed", status="installed"):
@@ -385,30 +407,60 @@ def install_packages():
         if current_count:
             print_step("done", f"{current_count} of {len(packages)} packages", "already up to date")
 
-    def install_pacman():
-        print_heading("Pacman")
+    def install_dnf():
+        print_heading("DNF")
 
-        pacman = shutil.which("pacman")
-        if not pacman:
-            raise OSError("Setup needs pacman on Linux, such as on Omarchy.")
+        dnf = shutil.which("dnf")
+        if not dnf:
+            raise OSError("Setup needs dnf on Linux, such as on Fedora.")
 
-        packages = SETTINGS["packages"]["pacman"]
-        # It exits with 127 when packages are missing, and counts packages that provide another one.
-        result = subprocess.run([pacman, "-T", *packages], capture_output=True, text=True)
-        if result.returncode not in {0, 127}:
-            raise OSError(f"Pacman could not check the packages: {result.stderr.strip()}")
+        # Sudo may ask for a password, so its output stays visible.
+        clear_line()
+        subprocess.run(["sudo", "-v"], check=True)
 
-        missing_packages = result.stdout.split()
-        if missing_packages:
-            # Sudo may ask for a password, so its output stays visible.
-            subprocess.run(["sudo", "-v"], check=True)
-        for package in missing_packages:
+        # The list can name a command, such as /usr/bin/node, so that any version of its package counts.
+        packages = SETTINGS["packages"]["dnf"]
+        current_count = 0
+        for package in packages:
+            if subprocess.run(["rpm", "--query", "--whatprovides", package], capture_output=True).returncode == 0:
+                current_count += 1
+                continue
+
             with show_step(package, "installing", "installed", status="installed"):
-                run_command(["sudo", pacman, "-S", "--needed", "--noconfirm", package])
+                run_command(["sudo", dnf, "install", "--assumeyes", package])
 
-        current_count = len(packages) - len(missing_packages)
         if current_count:
             print_step("done", f"{current_count} of {len(packages)} packages", "already installed")
+        with show_step("All Fedora packages", "updating", "up to date"):
+            run_command(["sudo", dnf, "upgrade", "--refresh", "--assumeyes"])
+
+    def install_onepassword():
+        if ONEPASSWORD_PATH.exists():
+            result = "updates itself" if platform.system() == "Darwin" else "already installed"
+            print_step("done", "1Password", result)
+            return
+
+        if platform.system() == "Darwin":
+            brew = get_homebrew()
+            with show_step("1Password", "installing", "installed", status="installed"):
+                run_command([brew, "install", "--cask", "1password"])
+            return
+
+        if platform.machine() != "x86_64":
+            print_step("skipped", "1Password", "has no Fedora package for this processor")
+            return
+
+        # These are the steps from https://support.1password.com/install-linux/.
+        url = SETTINGS["installers"]["onepassword"]
+        key_url = f"{url}/keys/1password.asc"
+        repository = (
+            f"[1password]\nname=1Password Stable Channel\nbaseurl={url}/rpm/stable/$basearch\n"
+            f"enabled=1\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey={key_url}\n"
+        )
+        with show_step("1Password", "installing", "installed", status="installed"):
+            run_command(["sudo", "rpm", "--import", key_url])
+            run_command(["sudo", "tee", "/etc/yum.repos.d/1password.repo"], stdin=repository)
+            run_command(["sudo", "dnf", "install", "--assumeyes", "1password"])
 
     def install_bun():
         print_heading("Bun")
@@ -418,10 +470,7 @@ def install_packages():
             raise OSError("Bun is not available after installing the packages.")
 
         installed_path = Path.home() / ".bun" / "install" / "global" / "node_modules"
-        packages = SETTINGS["packages"]["bun"]
-        if platform.system() == "Linux":
-            packages = [*packages, *SETTINGS["packages"]["bunLinux"]]
-        for package in packages:
+        for package in SETTINGS["packages"]["bun"]:
             installed = (installed_path / package).is_dir()
             with show_step(
                 package,
@@ -491,18 +540,22 @@ def install_packages():
             with show_step("Blender MCP", "installing", "installed", status="installed"):
                 run_command([uvx, "mcp-for-blender", "install-addon"])
 
-    if platform.system() == "Darwin":
-        install_brew()
-    else:
-        install_pacman()
+    if platform.system() == "Linux":
+        install_dnf()
+
+    # These need a screen, so they are kept apart from what a headless development machine would also need.
+    print_heading("Desktop")
+    install_onepassword()
+    install_cua()
+    install_blender()
+
+    install_brew()
     install_bun()
 
     print_heading("Tools")
     install_composio()
-    install_cua()
     install_blood()
     install_bloodshot()
-    install_blender()
 
 
 def install_configurations():
@@ -685,7 +738,7 @@ def update_tools():
         run_command([skills, "update", "--global", "--yes"])
 
     updates = {
-        **({"Other Homebrew packages": update_brew} if platform.system() == "Darwin" else {}),
+        "Other Homebrew packages": update_brew,
         "Other Bun packages": update_bun,
         "Skills": update_skills,
     }
@@ -694,6 +747,22 @@ def update_tools():
     for name, update in updates.items():
         with show_step(name, "checking for updates", "up to date"):
             update()
+
+
+def show_reminders():
+    if not ONEPASSWORD_PATH.exists():
+        return
+
+    try:
+        settings = json.loads(ONEPASSWORD_SETTINGS_PATH.read_text(encoding="utf-8"))
+    except OSError:
+        settings = {}
+
+    switches = [name for name, setting in ONEPASSWORD_SWITCHES.items() if not settings.get(setting)]
+    if switches:
+        print_heading("Left to do")
+        for name in switches:
+            print_step("warning", name, "turn on in 1Password > Settings > Developer")
 
 
 ### Main ###
@@ -705,11 +774,19 @@ async def load_environment():
     if not token and not account_name:
         raise OSError("Set OP_ACCOUNT_NAME for 1Password desktop authentication or OP_SERVICE_ACCOUNT_TOKEN.")
 
-    client = await Client.authenticate(
-        auth=token if token else DesktopAuth(account_name=account_name),
-        integration_name="Setup",
-        integration_version="1.0.0",
-    )
+    try:
+        client = await Client.authenticate(
+            auth=token if token else DesktopAuth(account_name=account_name),
+            integration_name="Setup",
+            integration_version="1.0.0",
+        )
+    except Exception as error:
+        if token:
+            raise
+        raise OSError(
+            f"{error}\nSign in to the 1Password app, turn on Integrate with other apps in Settings > Developer, "
+            "then run setup again."
+        ) from error
     response = await client.environments.get_variables(os.environ.get("ENVIRONMENT_ID", SETTINGS["environmentId"]))
     os.environ.update({variable.name: variable.value for variable in response.variables})
 
@@ -721,12 +798,13 @@ async def main():
 
     start_time = time.monotonic()
     try:
+        install_packages()
         print_heading("Secrets")
         with show_step("1Password", "loading", "loaded"):
             await load_environment()
-        install_packages()
         install_configurations()
         update_tools()
+        show_reminders()
     except Exception as error:
         print_result("failed", f"Setup failed: {error}", stream=sys.stderr)
         return 1

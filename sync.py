@@ -8,6 +8,7 @@ Sync configurations between this machine and this repository.
 Each difference is compared with a copy of the last synced repository files to see which side changed. Before the first
 sync, Git history decides instead: a live value that the repository has had before is outdated, and any other is newer.
 A setting that disappears from T3 Code is removed from the repository, unless T3 Code lost most of its settings.
+New settings are only pulled from the files under "pullNewSettings" in config.json. Others are listed once.
 Only setting and file names are printed, because live values can contain secrets.
 """
 
@@ -56,12 +57,10 @@ IGNORED_FILES = set(setup.SETTINGS["sync"]["ignoredFiles"])
 PLACEHOLDER = re.compile(r"\{env:([^}]+)\}")
 SECRET_NAME = re.compile(r"api_?key|token|secret|password|credential|authorization|bearer", re.IGNORECASE)
 SECRET_VALUE = re.compile(
-    r"\b(?:sk-|gh[opsu]_|github_pat_|xox[abp]-|ctx7sk|AKIA|ops_|eyJ)[\w-]{8,}|PRIVATE KEY|"
+    # The dots are what T3 Code shows in place of a stored secret.
+    r"•{6}|\b(?:sk-|gh[opsu]_|github_pat_|xox[abp]-|ctx7sk|AKIA|ops_|eyJ)[\w-]{8,}|PRIVATE KEY|"
     r"(?<![\w/+-])(?=[\w+-]*\d)(?=[\w+-]*[A-Za-z])[\w+-]{32,}(?![\w/+-])"
 )
-
-# T3 Code moves a secret from its settings to its secret store and leaves this behind.
-STORED_SECRET = "••••••"
 
 MISSING = object()
 
@@ -375,7 +374,8 @@ def compare_target(target: Target, managed: list, plan: Plan, history: History, 
                     plan.applied.append(label)
                 else:
                     plan.conflicts.append(f"{label} (changed on both sides)")
-            elif value == STORED_SECRET and PLACEHOLDER.search(dump(template)):
+            # T3 Code moves a secret from its settings to its secret store and leaves these dots behind.
+            elif value == "••••••" and PLACEHOLDER.search(dump(template)):
                 continue
             elif render(dump(template)) != dump(value):
                 base_value = get_value(base, target.prefix + setting)
@@ -405,7 +405,10 @@ def compare_target(target: Target, managed: list, plan: Plan, history: History, 
             if matches_value(base_value, value) or (not history.synced and is_recorded(setting, value)):
                 plan.removed.append(label)
                 plan.remove_actions.append(lambda setting=setting: remove_setting(target.live, setting))
-            elif target.whole:
+            elif target.whole or (
+                target.source in setup.SETTINGS["sync"]["pullNewSettings"]
+                and not has_secret(key, json.loads(restore_placeholders(json.dumps(value), secrets, home=True)))
+            ):
                 pull(setting, MISSING, value, label)
             else:
                 plan.local[label] = hashlib.sha256(dump(value).encode()).hexdigest()

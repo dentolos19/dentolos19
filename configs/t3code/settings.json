@@ -24,7 +24,9 @@
   ],
   "storageCleanup": {
     "browserArtifactsAfterDays": 7,
-    "logsAfterDays": 7
+    "logsAfterDays": 7,
+    "worktreeSettledAfterDays": 7,
+    "worktreeOnDelete": true
   },
   "sidebarAutoSettleAfterDays": null,
   "sidebarAutoSettleKeepPullRequests": true,
@@ -231,5 +233,11 @@
         "env": []
       }
     }
-  }
+  },
+  "autoUpdateProviders": true,
+  "defaultAutoPull": true,
+  "compactIdleThreads": true,
+  "threadTitleInstructions": "Write the main subject in title case in two words, max three words.",
+  "branchNamingMode": "semantic",
+  "removeAgentCreditsOnMerge": true
 }

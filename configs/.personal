@@ -4,6 +4,9 @@ export BUN_INSTALL="$HOME/.bun"
 export PLAYWRIGHT_MCP_OUTPUT_DIR="$HOME/.playwright-cli"
 export RUFF_CACHE_DIR="$HOME/.cache/ruff"
 
+if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
 export PATH="$HOME/.local/bin:$HOME/.blood/bin:$BUN_INSTALL/bin:$PATH"
 
 export NODE_USE_SYSTEM_CA=1

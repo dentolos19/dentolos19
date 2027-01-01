@@ -4,24 +4,16 @@
   "packages": {
     "brew": [
       "antigravity-cli",
-      "awscli",
-      "azure-cli",
-      "coreutils",
       "ffmpeg",
       "font-jetbrains-mono-nerd-font",
       "gcloud-cli",
-      "gh",
-      "git-lfs",
       "gitkraken-cli",
-      "jq",
       "just-lsp",
-      "just",
-      "node",
       "oven-sh/bun/bun",
       "railway",
-      "starship",
-      "uv"
+      "starship"
     ],
+    "brewMacos": ["awscli", "azure-cli", "coreutils", "gh", "git-lfs", "jq", "just", "node", "uv"],
     "bun": [
       "@anthropic-ai/claude-code",
       "@infisical/cli",
@@ -33,30 +25,28 @@
       "neon",
       "skills"
     ],
-    "bunLinux": ["@gitkraken/gk", "@railway/cli"],
-    "pacman": [
-      "antigravity-cli",
-      "aws-cli-v2",
+    "dnf": [
+      "/usr/bin/node",
+      "/usr/bin/npm",
+      "awscli2",
       "azure-cli",
-      "bun",
       "clang",
-      "ffmpeg",
+      "curl",
+      "file",
+      "gcc",
+      "gh",
+      "git",
       "git-lfs",
-      "github-cli",
-      "google-cloud-cli",
       "jq",
       "just",
-      "just-lsp",
       "lld",
-      "nodejs",
-      "npm",
-      "starship",
-      "ttf-jetbrains-mono-nerd",
+      "procps-ng",
       "uv"
     ]
   },
   "installers": {
     "homebrew": "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh",
+    "onepassword": "https://downloads.1password.com/linux",
     "composio": "https://composio.dev/install",
     "cua": "https://cua.ai/driver/install.sh",
     "blood": "https://blood-lang.org/install.sh",
@@ -124,6 +114,9 @@
       "configs/t3code/settings.json": "~/.t3/userdata/settings.json",
       "configs/t3code/client.json": "~/.t3/userdata/client-settings.json"
     },
+    "1Password": {
+      "configs/1password/agent.toml": { "path": "~/.config/1Password/ssh/agent.toml", "replace": true }
+    },
     "Git": {
       "configs/git/.gitconfig": "~/.gitconfig",
       "configs/git/.gitconfig.work": "~/.config/git/work.gitconfig",
@@ -153,11 +146,16 @@
         "*Completed",
         "*Dismissed",
         "*Migrated",
+        "desktop",
+        "desktop.conversationDetailMode",
+        "disabledAgentMcpServers*",
         "environmentName",
         "projectSettings*",
+        "providerModelPreferences*",
         "voiceMicrophones",
         "worktreesDirectory"
       ]
-    }
+    },
+    "pullNewSettings": ["t3code/settings.json"]
   }
 }
