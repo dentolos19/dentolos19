@@ -6,11 +6,11 @@
 """
 Sync configurations between this machine and this repository.
 
-Each difference is compared with a copy of the last synced repository files to see which side changed. Before the first
-sync, Git history decides instead: a live value that the repository has had before is outdated, and any other is newer.
-A setting that disappears from T3 Code is removed from the repository, unless T3 Code lost most of its settings.
-New settings are only pulled from the files under "pullNewSettings" in config.json. Others are listed once.
-Only setting and file names are printed, because live values can contain secrets.
+A copy of the last synced files shows which side changed. Before the first sync, Git history decides instead: a value
+that the repository has had before is outdated, and any other is newer.
+
+Settings that disappear from T3 Code are removed from the repository, unless most of them are gone. New settings are
+only pulled from the files under "pullNewSettings" in config.json. Values are never printed, as they can be secrets.
 """
 
 import argparse
@@ -40,7 +40,6 @@ STATE_PATH = Path(os.environ.get("XDG_STATE_HOME", HOME_PATH / ".local" / "state
 BASE_PATH = STATE_PATH / "base"
 LOCAL_PATH = STATE_PATH / "local.json"
 
-# The files in config.json that this machine uses.
 FILES = [file for name in setup.SETTINGS["files"] for file in setup.get_files(name).items()]
 ROOT_FILES = {source for source, _ in FILES if not source.startswith("configs/")}
 INSTRUCTION_LINKS = [live for source, live in FILES if source == "AGENTS.md" and live != setup.INSTRUCTIONS_PATH]
@@ -49,7 +48,7 @@ SKILL_LOCK_PATH = HOME_PATH / ".agents" / ".skill-lock.json"
 SKILL_PATHS = (
     HOME_PATH / ".agents" / "skills",
     HOME_PATH / ".claude" / "skills",
-    # The skills CLI no longer updates this folder, so its copies are refreshed here.
+    # The skills CLI no longer updates this folder.
     HOME_PATH / ".gemini" / "config" / "skills",
 )
 
@@ -58,7 +57,7 @@ IGNORED_FILES = {".DS_Store", "Desktop.ini", "Thumbs.db", "__pycache__"}
 PLACEHOLDER = re.compile(r"\{env:([^}]+)\}")
 SECRET_NAME = re.compile(r"api_?key|token|secret|password|credential|authorization|bearer", re.IGNORECASE)
 SECRET_VALUE = re.compile(
-    # The dots are what T3 Code shows in place of a stored secret.
+    # T3 Code shows dots in place of a stored secret.
     r"•{6}|\b(?:sk-|gh[opsu]_|github_pat_|xox[abp]-|ctx7sk|AKIA|ops_|eyJ)[\w-]{8,}|PRIVATE KEY|"
     r"(?<![\w/+-])(?=[\w+-]*\d)(?=[\w+-]*[A-Za-z])[\w+-]{32,}(?![\w/+-])"
 )
@@ -68,14 +67,12 @@ MISSING = object()
 
 @dataclass
 class Target:
-    """A structured configuration that setup.py merges into a live file."""
-
     source: str
     live: Path
-    # Settings under this path of the source map to the root of the live file.
+    # The part of the source that maps to the root of the live file.
     prefix: tuple[str, ...] = ()
     skipped: tuple[str, ...] = ()
-    # setup.py overwrites these files instead of merging them, so every live setting belongs in the repository.
+    # setup.py replaces these files, so every live setting belongs in the repository.
     whole: bool = False
 
 
@@ -101,8 +98,6 @@ def run_git(*arguments: str, stdin: bytes | None = None):
 
 
 class History:
-    """Every version of the synced files that the repository has had, including the last synced one."""
-
     def __init__(self):
         self.synced = BASE_PATH.is_dir()
         self.blobs: dict[str, set[str]] = defaultdict(set)
@@ -118,7 +113,7 @@ class History:
         return ("configs", "skills", *ROOT_FILES)
 
     def decide(self, *, live_is_base: bool, source_is_base: bool, recorded: Callable[[], bool], prefer: str):
-        """Return which side wins, or "conflict" when both have changed."""
+        """Return "repo", "live", or "conflict" when both have changed."""
         if live_is_base:
             return "repo"
         if self.synced and source_is_base:
@@ -142,7 +137,7 @@ class History:
         return blob in self.blobs.get(path, ()) or (base.is_file() and base.read_bytes() == content)
 
     def base(self, path: str):
-        """Return the version that both sides last agreed on, or the committed one before the first sync."""
+        """Return the last synced version, or the committed one before the first sync."""
         if self.synced:
             base = BASE_PATH / path
             return base.read_bytes() if base.is_file() else None
@@ -167,7 +162,6 @@ def dump(value):
 
 
 def has_secret(name: str, value):
-    """Check for text that looks like a secret and has not been replaced with a placeholder."""
     if isinstance(value, dict):
         return any(has_secret(key, item) for key, item in value.items())
     if isinstance(value, list):
@@ -202,7 +196,7 @@ def render(text: str):
 
 
 def matches(template: str, live: str):
-    """Check whether live text came from a template, even if its secrets have been rotated since."""
+    """Check whether live text came from a template, even with older secrets."""
     if render(template) == live:
         return True
 
@@ -235,7 +229,7 @@ def lost_placeholders(template: str, pulled: str):
 
 
 def format_json(value, *, indent: int = 0, offset: int = 0):
-    """Format JSON like the files in configs/, which keep short lists on one line."""
+    """Format JSON with short lists on one line, like the files in configs/."""
     padding = "  " * (indent + 1)
     if isinstance(value, dict) and value:
         lines = []
@@ -296,7 +290,7 @@ def get_targets():
 
 
 def is_local(source: str, setting: str):
-    """Check for machine, account, plugin, and runtime state, which is never pulled, removed, or listed."""
+    """Check for settings that stay on this machine, which are never pulled, removed, or listed."""
     return any(
         fnmatch(setting, pattern)
         for source_pattern, patterns in setup.SETTINGS["sync"]["localSettings"].items()
@@ -313,7 +307,7 @@ def compare_target(target: Target, managed: list, plan: Plan, history: History, 
     base = parse(source_path, base_content) if base_content is not None else {}
     view = get_value(source, target.prefix)
     versions = []
-    # T3 Code leaves out settings that are back at their default. When most are gone, the file was lost or reset.
+    # T3 Code leaves out settings at their default. When most are gone, the file was lost or reset.
     drops_settings = (
         history.synced
         and target.source.startswith("t3code/")
@@ -363,13 +357,12 @@ def compare_target(target: Target, managed: list, plan: Plan, history: History, 
                     plan.applied.append(label)
                 else:
                     plan.conflicts.append(f"{label} (changed on both sides)")
-            # T3 Code moves a secret from its settings to its secret store and leaves these dots behind.
             elif value == "••••••" and PLACEHOLDER.search(dump(template)):
                 continue
             elif render(dump(template)) != dump(value):
                 base_value = get_value(base, target.prefix + setting)
                 winner = history.decide(
-                    # A live value that only differs from the current one by an old secret is outdated too.
+                    # A value that only differs by an old secret is outdated too.
                     live_is_base=matches_value(base_value, value) or matches_value(template, value),
                     source_is_base=base_value == template,
                     recorded=lambda setting=setting, value=value: is_recorded(setting, value),
@@ -407,7 +400,6 @@ def compare_target(target: Target, managed: list, plan: Plan, history: History, 
 
 
 def write_setting(path: Path, setting: tuple[str, ...], value):
-    """Change a setting in a repository file, or delete it if the value is MISSING."""
 
     def change(document: MutableMapping):
         if value is MISSING:
@@ -426,7 +418,7 @@ def write_setting(path: Path, setting: tuple[str, ...], value):
 
 
 def remove_setting(path: Path, setting: tuple[str, ...]):
-    # The live file is read again because setup.py and running apps may have written to it since the comparison.
+    # Running apps may have changed the file since the comparison.
     if path.suffix == ".toml":
         document = tomlkit.parse(path.read_text(encoding="utf-8"))
         delete_value(document, setting)
@@ -464,7 +456,7 @@ def compare_text_files(plan: Plan, history: History, secrets: dict[str, str], pr
 
         base = history.base(source)
         pulled = restore_placeholders(live, secrets, home=False)
-        # setup.py copies the files outside configs/ as they are, so a placeholder there would never be filled in.
+        # setup.py does not fill in placeholders outside configs/.
         placeholders = set(PLACEHOLDER.findall(pulled)) - set(PLACEHOLDER.findall(template))
         winner = history.decide(
             live_is_base=(base is not None and matches(base.decode(), live)) or matches(template, live),
@@ -539,7 +531,6 @@ def compare_folder(root: str, live_path: Path, plan: Plan, history: History, sec
 
 
 def compare_skills(plan: Plan, history: History):
-    """Refresh the installed skill copies, which are always generated from the repository."""
     skills_path = setup.SCRIPT_PATH / "skills"
     source_skills = {path.parent.name: path.parent for path in skills_path.glob("*/SKILL.md")}
     removed_skills = {path.split("/")[1] for path in history.blobs if path.startswith("skills/")} - source_skills.keys()
@@ -566,7 +557,7 @@ def compare_skills(plan: Plan, history: History):
         for root in SKILL_PATHS:
             target = root / name
             files = read_files(target) if target.is_dir() and not target.is_symlink() else {}
-            # Skills from other sources can share a name, so only copies of this repository's files are removed.
+            # Skills from other sources can share a name.
             if files and all(history.has(f"skills/{name}/{file}", content) for file, content in files.items()):
                 plan.removed.append(f"skills/{name} in {root}")
                 plan.remove_actions.append(lambda target=target: shutil.rmtree(target))
@@ -586,7 +577,7 @@ def create_plan(secrets: dict[str, str], prefer: str):
     targets = get_targets()
 
     for target in targets:
-        # Several sources can share a live file, so a setting is only unmanaged if none of them has it.
+        # Several sources can share a live file.
         managed = []
         for other in targets:
             if other.live == target.live:
@@ -624,7 +615,6 @@ def apply_plan(plan: Plan):
 
 
 def save_state(plan: Plan):
-    # The base holds copies of repository files, which contain placeholders instead of secrets.
     if BASE_PATH.is_dir():
         shutil.rmtree(BASE_PATH)
     BASE_PATH.mkdir(parents=True)
@@ -635,7 +625,7 @@ def save_state(plan: Plan):
 
 
 def print_section(title: str, symbol: str, entries: list[str], *, color: str):
-    # Entries look like "file: setting" or "skills/name in folder", so the ones with the same start share a line.
+    # Entries that start the same share a line, such as "file: setting" and "skills/name in folder".
     groups = defaultdict(list)
     for entry in entries:
         name, _, detail = entry.replace(str(HOME_PATH), "~").replace(" in ~", ": ~", 1).partition(": ")

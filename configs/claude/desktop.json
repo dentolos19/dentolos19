@@ -14,39 +14,5 @@
     "quickEntryShortcut": "off",
     "remoteControlStayReachable": true,
     "sidebarMode": "chat"
-  },
-  "mcpServers": {
-    "playwright": {
-      "command": "bunx",
-      "args": [
-        "--bun",
-        "@playwright/mcp",
-        "--browser",
-        "chrome",
-        "--user-data-dir",
-        "{env:HOME}/.playwright/chrome",
-        "--headless"
-      ]
-    },
-    "1password": {
-      "command": "1password-mcp",
-      "args": []
-    },
-    "gitkraken": {
-      "command": "gk",
-      "args": ["mcp"]
-    },
-    "blender": {
-      "command": "uvx",
-      "args": ["mcp-for-blender"]
-    },
-    "colab": {
-      "command": "uvx",
-      "args": ["git+https://github.com/googlecolab/colab-mcp"]
-    },
-    "devtools": {
-      "command": "bunx",
-      "args": ["--bun", "chrome-devtools-mcp@latest", "--headless"]
-    }
   }
 }

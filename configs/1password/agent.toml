@@ -1,5 +1,4 @@
-# The SSH keys that 1Password offers, in order. Vaults are listed by ID because this repository is public, and
-# `op vault list` shows their names.
+# Vaults are listed by ID because this repository is public.
 
 [[ssh-keys]]
 vault = "vg7ltdhiq2ge6zkyykqmcn7uem"

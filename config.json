@@ -148,7 +148,6 @@
   "sync": {
     "localSettings": {
       "antigravity/config.json": [
-        "plugins",
         "sidecars",
         "userSettings.orchestrator*",
         "userSettings.*Migrat*",
@@ -164,7 +163,6 @@
         "*Dismissed",
         "*Migrated",
         "desktop",
-        "desktop.conversationDetailMode",
         "disabledAgentMcpServers*",
         "environmentName",
         "projectSettings*",

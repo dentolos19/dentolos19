@@ -1,10 +1,7 @@
 #!/bin/sh
-# Set up a new Fedora or macOS machine with one command, which also updates a machine that is already set up:
+# Set up or update a Fedora or macOS machine:
 #
 #   curl -fsSL https://dennise.me/scripts/setup | sh
-#
-# Installs what setup.py needs, downloads this repository to ~/Projects/dentolos19, saves the 1Password sign-in to .env,
-# and runs setup.py.
 
 set -eu
 
@@ -91,8 +88,7 @@ main() {
     just setup
 }
 
-# The script itself arrives through the input when it is piped into sh, so questions need the terminal. It only starts
-# here, so that an incomplete download does nothing.
+# Questions need the terminal when this is piped into sh. Starting last means an incomplete download does nothing.
 if [ ! -t 0 ] && (: </dev/tty) 2>/dev/null; then
     main </dev/tty
 else

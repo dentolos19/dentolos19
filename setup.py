@@ -4,17 +4,12 @@
 # ///
 
 """
-Set up this machine from this repository. The packages, tools, skills, and files are listed in config.json.
+Set up this machine from this repository, or update it. Everything to install is listed in config.json.
 
-Linux uses dnf, as on Fedora, and Homebrew for what Fedora does not have or has only in a limited version, such as
-ffmpeg. macOS only uses Homebrew. On a new machine, run install.sh, which installs what this script needs, asks for the
-1Password sign-in, and runs it.
+Linux uses DNF, and Homebrew for what Fedora does not have. macOS uses Homebrew. On a new machine, run install.sh first.
 
-Installs the packages, or updates the ones that are already installed, then installs the configurations and skills and
-updates everything else that DNF, Homebrew, Bun, and the skills CLI manage. Secrets come from 1Password and fill in the
-{env:...} placeholders in configs/. They load after the packages, which include the 1Password app. JSON and TOML files
-are merged, which keeps the settings that only exist on this machine, unless they are marked with replace. All other
-files are overwritten.
+Secrets come from 1Password and fill in the {env:...} placeholders in configs/. JSON and TOML files are merged with the
+settings that only exist on this machine, unless they are marked with replace. All other files are overwritten.
 """
 
 import asyncio
@@ -73,10 +68,9 @@ ONEPASSWORD_SETTINGS_PATH = (
     else Path.home() / ".config" / "1Password"
 ) / "settings/settings.json"
 
-# 1Password signs these settings, so they can only be turned on in the app.
+# 1Password resets these settings when they are changed outside the app.
 ONEPASSWORD_SWITCHES = {
     "Use the SSH Agent": "sshAgent.enabled",
-    "Integrate with 1Password CLI": "developers.cliSharedLockState.enabled",
     "Integrate with other apps": "developers.sdkSharedLockState.enabled",
     "Integrate with MCP clients": "developers.mcpIntegration.enabled",
 }
@@ -91,7 +85,7 @@ class Step:
 
 
 class Output:
-    """The state of the printed steps. Only warnings and failures are printed while it is quiet."""
+    """Only warnings and failures are printed while this is quiet."""
 
     quiet = False
     counts = Counter()
@@ -103,7 +97,6 @@ def style(text: str, color: str, *, stream=sys.stdout):
 
 
 def clear_line():
-    """Remove the line of the running step, so that other output does not end up behind it."""
     if sys.stdout.isatty():
         print("\r\033[K", end="", flush=True)
 
@@ -138,11 +131,11 @@ def format_duration(seconds: float):
 
 @contextmanager
 def show_step(name: str, action: str, result: str, *, status: str = "done"):
-    """Show a running step, then replace it with its result, which the body can change."""
+    """Show a running step, then its result, which the body can change."""
     step = Step(status, result)
     start_time = time.monotonic()
     if sys.stdout.isatty() and not Output.quiet:
-        # A line that wraps could not be cleared.
+        # A line that wraps cannot be cleared.
         line = f"  ◌ {name.ljust(STEP_WIDTH)} {action}..."[: shutil.get_terminal_size().columns - 1]
         print(style(line, MUTED_COLOR), end="", flush=True)
 
@@ -259,7 +252,7 @@ def get_homebrew():
     if not bash or not curl:
         raise OSError("Bash and curl are required to install Homebrew.")
 
-    # The installer asks questions, so its output stays visible.
+    # The installer asks questions.
     clear_line()
     url = "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
     install_command = f'exec {shlex.quote(bash)} -c "$({shlex.quote(curl)} -fsSL {shlex.quote(url)})"'
@@ -327,7 +320,6 @@ def expand_path(path: str):
 
 
 def get_files(name: str):
-    """Return the live path of each file that config.json lists for an app and this machine uses."""
     files = {}
     for source, target in SETTINGS["files"].get(name, {}).items():
         if source.endswith(".work") and platform.node().split(".")[0] != SETTINGS["workHostname"]:
@@ -339,11 +331,10 @@ def get_files(name: str):
 
 
 def find_file(source: str):
-    """Return the first live path that config.json lists for a file, whatever the app is called there."""
     return next((files[source] for files in map(get_files, SETTINGS["files"]) if source in files), None)
 
 
-# The first app that lists AGENTS.md gets the copy, and the others get a link to it.
+# The first app that lists AGENTS.md gets the copy, and the others link to it.
 INSTRUCTIONS_PATH = find_file("AGENTS.md")
 
 
@@ -416,11 +407,11 @@ def install_packages():
         if not dnf:
             raise OSError("Setup needs dnf on Linux, such as on Fedora.")
 
-        # Sudo may ask for a password, so its output stays visible.
+        # Sudo may ask for a password.
         clear_line()
         subprocess.run(["sudo", "-v"], check=True)
 
-        # The list can name a command, such as /usr/bin/node, so that any version of its package counts.
+        # A command, such as /usr/bin/node, stands for any version of its package.
         packages = SETTINGS["packages"]["dnf"]
         current_count = 0
         for package in packages:
@@ -452,7 +443,7 @@ def install_packages():
             print_step("skipped", "1Password", "has no Fedora package for this processor")
             return
 
-        # These are the steps from https://support.1password.com/install-linux/.
+        # See https://support.1password.com/install-linux/.
         url = "https://downloads.1password.com/linux"
         key_url = f"{url}/keys/1password.asc"
         repository = (
@@ -499,7 +490,7 @@ def install_packages():
             if path.is_file():
                 update_tool(name, [str(path), *tool["update"]], env=env)
             elif shutil.which(path.name):
-                # A copy from a package manager is updated there, and Bloodshot refuses to update one itself.
+                # Bloodshot refuses to update a copy that a package manager installed.
                 print_step("skipped", name, "managed by a package manager")
             else:
                 with show_step(name, "installing", "installed", status="installed"):
@@ -522,7 +513,7 @@ def install_packages():
     if platform.system() == "Linux":
         install_dnf()
 
-    # These need a screen, so they are kept apart from what a headless development machine would also need.
+    # These need a screen, which a headless machine does not have.
     print_heading("Desktop")
     install_onepassword()
     install_tools(desktop=True)
@@ -681,7 +672,6 @@ def install_configurations():
         token_path.write_text(f"{result.stdout.strip()}\n", encoding="utf-8")
         token_path.chmod(0o600)
 
-    # What an app needs besides its files in config.json.
     extra_steps = {
         "Shell": install_personal,
         "T3 Code": install_t3code,
@@ -771,7 +761,7 @@ async def load_environment():
             f"{error}\nSign in to the 1Password app, turn on Integrate with other apps in Settings > Developer, "
             "then run setup again."
         ) from error
-    response = await client.environments.get_variables(os.environ.get("ENVIRONMENT_ID", SETTINGS["environmentId"]))
+    response = await client.environments.get_variables(SETTINGS["environmentId"])
     os.environ.update({variable.name: variable.value for variable in response.variables})
 
 

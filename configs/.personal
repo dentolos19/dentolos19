@@ -10,7 +10,6 @@ fi
 export PATH="$HOME/.local/bin:$HOME/.blood/bin:$BUN_INSTALL/bin:$PATH"
 
 export NODE_USE_SYSTEM_CA=1
-# export NODE_TLS_REJECT_UNAUTHORIZED=0
 export HOMEBREW_NO_ENV_HINTS=1
 
 export ALCHEMY_PASSWORD="{env:ALCHEMY_PASSWORD}"
