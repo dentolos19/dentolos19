@@ -25,5 +25,6 @@ Apply personal conventions to every task, and read the others only when relevant
 - [Projects](references/projects.md) for preferred tech stack, project settings, and directory layout.
 - [Configuration](references/configuration.md) for editor configuration, ignore files, environment variables, cloud resources, and CI/CD pipelines.
 - [Documentation](references/documentation.md) for writing style, documentation guidelines, `README.md`, `AGENTS.md`, and skills.
+- [Testing](references/testing.md) for writing, changing, reviewing, and cleaning up tests.
 - [Web](references/web.md) for favicons, link previews, search tags, `robots.txt`, sitemaps, and browser storage and cookies on websites.
 - [Git](references/git.md) for commits, branches, issues, pull requests, releases, and GitHub settings.

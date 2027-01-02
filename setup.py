@@ -559,15 +559,18 @@ def install_configurations():
 
         current_count = 0
         for source, source_skills in SETTINGS["skills"]["sources"].items():
-            for skill in source_skills:
-                if skill in installed_skills or (
+            for source_skill in source_skills:
+                # A renamed skill is written as {"original name": "new name"}.
+                renamed = isinstance(source_skill, dict)
+                skill, name = next(iter(source_skill.items())) if renamed else (source_skill, source_skill)
+                if name in installed_skills or (
                     skill == "*" and any(entry.get("source") == source for entry in installed_entries)
                 ):
                     current_count += 1
                     continue
 
-                with show_step(source if skill == "*" else skill, "installing", "installed", status="installed"):
-                    add_skill(source, skill)
+                with show_step(source if skill == "*" else name, "installing", "installed", status="installed"):
+                    add_skill(source, skill, *(["--rename", name] if renamed else []))
 
         if current_count:
             print_step("done", f"{current_count} external skills", "already installed")

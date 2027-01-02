@@ -102,6 +102,33 @@ Add `scripts/` only when a project has [Python scripts](configuration.md#scripts
 `-- <other project files>
 ```
 
+### VS Code Extension
+
+```text
+.
+|-- .vscode/
+|-- public/
+|   |-- icon.png
+|   |-- icon.svg
+|   `-- view.svg
+|-- src/
+|   |-- commands/
+|   |-- views/
+|   |-- webview/
+|   `-- extension.ts
+|-- tests/
+|-- .editorconfig
+|-- .vscodeignore
+|-- CHANGELOG.md
+|-- Justfile
+|-- package.json
+`-- <other project files>
+```
+
+- **`src/webview/`**: Include only when the extension has a webview, bundled separately for the browser (such as `out/webview.js`).
+- **Testing**: Keep `vscode` imports out of core modules so `bun test` runs them without VS Code.
+- **Debugging**: In `.vscode/`, add a second `Extension` launch configuration (`type: "extensionHost"`, `preLaunchTask: "${defaultBuildTask}"`) and a default `Build` task running `just build` in `tasks.json`.
+
 ### Python Application
 
 ```text

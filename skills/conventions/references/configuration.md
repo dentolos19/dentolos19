@@ -4,7 +4,7 @@
 
 - Copy `.editorconfig` from `dentolos19`.
 - Start `.gitignore` from `dentolos19`, then add stack entries from the closest reference project.
-- Sync other ignore files (including `.dockerignore`) from the local `.gitignore`.
+- Sync other ignore files (including `.dockerignore`) from the local `.gitignore`, except `.vscodeignore` (see [VS Code Extensions](#vs-code-extensions)).
 - Put normal rules above exception rules, separated by a blank line, sorted in byte order (`LC_ALL=C sort`: symbols, uppercase, lowercase) with no comments.
 
 ## Just
@@ -18,6 +18,7 @@ environment := ""
 - **Central Interface**: Run every command through the `Justfile`, leaving `scripts` out of `package.json`.
 - **Required Recipes**: Always include `setup`, `start`, and `check` at the root.
 - **Setup vs. Install**: Put frozen dependency installs (`bun install --frozen-lockfile`, `uv sync --frozen`), toolchains (`blood toolchain install`), and code generation (such as route generation) in `setup`. Reserve `install` for apps that install themselves onto the user's system (desktop or CLI binaries).
+- **Packaging**: Write all distribution files (installers, archives, `.vsix`) from `just package` to `dist/` (gitignored); `App Build` uploads `dist/` and attaches its files to the release. Keep compiled code that goes inside a package in the stack's own folder (such as `out/` for extensions).
 - **Order**: Add recipes only as needed in this order: `setup`, `start`, `compose`, `decompose`, `build`, `install`, `package`, `check`, `test`, `secure`, `plan`, `drift`, `deploy`, `destroy`. Place project-specific recipes after the closest standard one.
 - **Alchemy**: Derive `stage := if environment == "" { "production" } else { environment }` right below `environment`, and require an explicit `environment` for `destroy`.
 - **Monorepos**:
@@ -106,6 +107,46 @@ const ports = { app: 3000 + offset, server: 3001 + offset };
 - Place `include` and `exclude` (when present) before `compilerOptions` in `tsconfig.json`.
 - Remove stale includes/exclusions, unused cache settings, and default compiler options; keep framework-required settings, aliases, and intentional strictness.
 
+## VS Code Extensions
+
+- **`package.json`**:
+  - Leave `scripts` out, including `vscode:prepublish`.
+  - Set `galleryBanner` to the banner's background color.
+  - Pin `@types/vscode` to the exact `engines.vscode` version (`vsce` rejects newer types).
+- **`.vscodeignore` and `.gitignore`**: Use an allowlist in `.vscodeignore` (exception to syncing ignore files from `.gitignore`) so new folders are never published by accident (add `!out/webview.js` when bundling a webview), and ignore `dist/` in `.gitignore` instead of `*.vsix`:
+
+```text
+**
+
+!CHANGELOG.md
+!LICENSE
+!README.md
+!out/extension.js
+!package.json
+!public/icon.png
+!public/view.svg
+```
+
+- **`Justfile`** (`mkdir -p dist` is required because `vsce` does not create the folder):
+
+```just
+start: build
+    code --extensionDevelopmentPath={{ quote(justfile_directory()) }}
+
+build *args="--sourcemap":
+    bun x esbuild src/extension.ts --bundle --outfile=out/extension.js --format=cjs --platform=node --external:vscode {{ args }}
+
+install: package
+    code --install-extension dist/<name>.vsix
+
+package: (build "--minify")
+    mkdir -p dist
+    bun x vsce pack --no-dependencies --out dist/<name>.vsix
+```
+
+- **Quality Gate**: Run `just package` (`Package Extension`) after `just test`.
+- **App Build**: Use the standard `App Build` workflow (`.github/workflows/build.yml`) with one `Build Extension` job on `ubuntu-latest` (no matrix: runs `just setup`, `just package`, and uploads `dist/`) and `prepare` reading `.version` from `package.json` with `jq`. Keep Marketplace publishing manual so the access token stays out of GitHub.
+
 ## Alchemy
 
 Name every resource explicitly via one `names` helper in `alchemy.run.ts`, copied from the closest reference project.
@@ -145,6 +186,7 @@ Name every resource explicitly via one `names` helper in `alchemy.run.ts`, copie
 - **Quality Gate** (`.github/workflows/test.yml`):
   - Name `Quality Gate`; trigger on `pull_request`, `workflow_call`, `workflow_dispatch`.
   - Run `just setup`, `just check` + `git diff --exit-code` (when a formatter exists), and `just test`.
+  - For VS Code extensions, run `just package` (`Package Extension`) after `just test`.
   - For multi-OS native apps, run `Check Code (${{ matrix.os }})` across a matrix (`macos-latest`, `ubuntu-24.04`, `fail-fast: false`) with shared setup in `.github/actions/setup`.
 - **Security Checks** (`.github/workflows/security.yml`):
   - Name `Security Checks`; trigger on `pull_request`, `push` to `main`, `workflow_dispatch`.
@@ -156,13 +198,13 @@ Name every resource explicitly via one `names` helper in `alchemy.run.ts`, copie
   - With a `Preview` stage: `push` to `main` deploys `Preview`; `workflow_dispatch` chooses `Preview` (default) or `Production` with `run-name: Alchemy Deployment (${{ inputs.environment || 'Preview' }})`.
   - With Expo OTA updates: sign in via OIDC and run `just apps/mobile/update "${STAGE,,}" --non-interactive` right after deploying the backend.
 - **App and Expo Builds** (`.github/workflows/build.yml`):
-  - Name `App Build` (desktop/native) or `Expo Build` (Expo/EAS); `run-name: <Name> (${{ inputs.environment || 'Preview' }})` (or `(${{ inputs.environment }})` when manual-only).
+  - Name `App Build` (desktop, native, or VS Code extension) or `Expo Build` (Expo/EAS); `run-name: <Name> (${{ inputs.environment || 'Preview' }})` (or `(${{ inputs.environment }})` when manual-only).
   - Trigger `App Build` on `push` to `main` (`Preview`) and `workflow_dispatch` (`Preview`/`Production`, default `Preview`); trigger `Expo Build` on `workflow_dispatch` only (`platform` and `Dev`/`Preview`/`Production`, default `Preview`).
   - Run `prepare` (`Choose Release`) and `test` (`Quality Gate`) in parallel before `build` (`needs: [prepare, test]`), then `release` (`Create Release`, `needs: [prepare, build]`, job-scoped `contents: write`).
-  - In `prepare`, fail before building if `Production` tag `release/vX.Y.Z` (from the manifest, such as `app.json` or `package.blood`) is already published (`isDraft == false`).
+  - In `prepare`, fail before building if `Production` tag `release/vX.Y.Z` (from the manifest, such as `app.json`, `package.blood`, or `package.json` via `jq`) is already published (`isDraft == false`).
   - For `Dev`/`Preview`, replace the rolling prerelease (`release/dev`, `release/preview`) titled with the environment (`gh release delete "$TAG" --cleanup-tag --yes || true` then `gh release create ... --prerelease`).
   - For `Production`, create draft `release/vX.Y.Z` titled `Release X.Y.Z` (`--draft`); rebuilds update commit and assets (`gh release edit "$TAG" --target "$GITHUB_SHA"`, `gh release upload "$TAG" ... --clobber`) while keeping notes.
-  - For Linux builds, target an older LTS runner (such as `ubuntu-24.04`).
+  - For Linux builds, target an older LTS runner (such as `ubuntu-24.04`); for VS Code extensions, run one `Build Extension` job on `ubuntu-latest` (no matrix, uploading `dist/`) and keep Marketplace publishing manual.
 - **Alchemy Drift** (`.github/workflows/drift.yml`):
   - Name `Alchemy Drift`; trigger on `schedule` (`0 0 * * sat`) and `workflow_dispatch`; set `cancel-in-progress: false` and omit `environment`.
   - Run read-only `just drift --no-input` (use a `stage` matrix with `fail-fast: false` for multiple live stages).

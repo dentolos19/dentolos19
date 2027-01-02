@@ -8,6 +8,7 @@ Write for the next agent or engineer. Keep every file short, factual, and curren
 - `AGENTS.md`: Brief index of instructions, commands, and links (read first). If `CLAUDE.md` is needed, put only `@AGENTS.md` in it.
 - `PRODUCT.md`: Purpose, users, core features, and scope (including out of scope).
 - `DESIGN.md`: Design system, tokens, components, and UI framework rules (UI projects only).
+- `CHANGELOG.md`: Allowed for VS Code extensions (shown on the Marketplace); top-level `# Changelog` with `## [X.Y.Z] - yyyy-mm-dd` entries linking to each GitHub release.
 - **Exact Top-Level Headings**:
   - `AGENTS.md`: `# Agent Instructions`
   - `PRODUCT.md`: `# Product Specifications`
@@ -144,6 +145,7 @@ docs/
 - `demo.png`: Screenshot (or video, `demo.mp4`) for the root `README.md`.
 - `decisions/`: Numbered kebab-case architecture decision records.
 - `guides/`: Recurring how-tos (setup, deployment, runbooks) with Title Case `#` headings.
+  - For VS Code extensions, add `docs/guides/releasing.md` following this order: bump and push (so the Marketplace loads `README.md` images from GitHub), run `App Build` with `Production`, write notes in the draft, publish the drafted `.vsix` to the Marketplace, then publish the draft.
 - `plans/`: In-progress specs and plans; delete when shipped and record lasting choices as decisions.
 
 ## Decisions
@@ -174,6 +176,7 @@ Trade-offs and follow-up work.
 
 - Keep one source of truth: product in `PRODUCT.md`, design in `DESIGN.md`, decisions in `docs/decisions/`, how-tos in `docs/guides/`, and everything else linked from `AGENTS.md`.
 - Update docs in the same change as the code they describe.
+- Keep personal details out of docs, screenshots, and recordings, including names, emails, account details, home folder paths, notifications, and other tabs or windows. Use a demo account with made-up data, and check every image and the whole recording before saving it.
 
 ## Skills
 

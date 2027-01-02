@@ -3,9 +3,21 @@
   "idleCompaction": "beforeCacheExpires",
   "autoResumeLimitedThreads": true,
   "backgroundCompactionEnabled": true,
-  "agentFeedback": {
-    "mode": "auto"
-  },
+  "autoUpdateProviders": true,
+  "defaultAutoPull": true,
+  "compactIdleThreads": true,
+  "branchNamingMode": "semantic",
+  "threadTitleInstructions": "Write the main subject in title case in two words, max three words.",
+  "removeAgentCreditsOnMerge": true,
+  "deleteOldToolCalls": true,
+  "sidebarAutoSettleAfterDays": null,
+  "sidebarAutoSettleKeepPullRequests": true,
+  "sidebarAutoSettleOnMerge": false,
+  "captainsEnabled": true,
+  "enableDeviceSupport": true,
+  "enableAgentDeviceAccess": true,
+  "defaultTheme": "orbit",
+  "defaultAppearance": "dark",
   "defaultProjectScripts": [
     {
       "id": "start",
@@ -22,19 +34,6 @@
       "runOnWorktreeCreate": false
     }
   ],
-  "storageCleanup": {
-    "browserArtifactsAfterDays": 7,
-    "logsAfterDays": 7,
-    "worktreeSettledAfterDays": 7,
-    "worktreeOnDelete": true
-  },
-  "sidebarAutoSettleAfterDays": null,
-  "sidebarAutoSettleKeepPullRequests": true,
-  "sidebarAutoSettleOnMerge": false,
-  "enableDeviceSupport": true,
-  "enableAgentDeviceAccess": true,
-  "defaultTheme": "orbit",
-  "defaultAppearance": "dark",
   "defaultModelSelection": {
     "instanceId": "claudeAgent",
     "model": "claude-opus-5-6",
@@ -54,19 +53,6 @@
         "value": "high"
       }
     ]
-  },
-  "textGenerators": {
-    "openrouter": {
-      "kind": "openaiCompatible",
-      "label": "Personal",
-      "baseUrl": "https://openrouter.ai/api/v1",
-      "apiKey": "{env:OPENROUTER_API_KEY}",
-      "enabled": true
-    }
-  },
-  "textGenerationModelSelection": {
-    "instanceId": "openrouter",
-    "model": "~anthropic/claude-haiku-latest"
   },
   "favorites": [
     {
@@ -116,6 +102,28 @@
       "usageAccess": "allowed"
     }
   },
+  "textGenerators": {
+    "openrouter": {
+      "kind": "openaiCompatible",
+      "label": "Personal",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": "{env:OPENROUTER_API_KEY}",
+      "enabled": true
+    }
+  },
+  "textGenerationModelSelection": {
+    "instanceId": "openrouter",
+    "model": "~anthropic/claude-haiku-latest"
+  },
+  "storageCleanup": {
+    "browserArtifactsAfterDays": 7,
+    "logsAfterDays": 7,
+    "worktreeSettledAfterDays": 7,
+    "worktreeOnDelete": true
+  },
+  "agentFeedback": {
+    "mode": "auto"
+  },
   "mcpServers": {
     "denizen": {
       "enabled": true,
@@ -126,6 +134,20 @@
           {
             "name": "x-api-key",
             "value": "${DENIZEN_API_KEY}",
+            "sensitive": false
+          }
+        ]
+      }
+    },
+    "instabox": {
+      "enabled": true,
+      "transport": {
+        "type": "http",
+        "url": "https://api.instabox.sh/mcp",
+        "headers": [
+          {
+            "name": "X-API-Key",
+            "value": "${INSTABOX_API_KEY}",
             "sensitive": false
           }
         ]
@@ -233,11 +255,5 @@
         "env": []
       }
     }
-  },
-  "autoUpdateProviders": true,
-  "defaultAutoPull": true,
-  "compactIdleThreads": true,
-  "threadTitleInstructions": "Write the main subject in title case in two words, max three words.",
-  "branchNamingMode": "semantic",
-  "removeAgentCreditsOnMerge": true
+  }
 }

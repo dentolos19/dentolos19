@@ -22,6 +22,7 @@
       "@playwright/cli",
       "cf",
       "eas-cli",
+      "instabox",
       "neon",
       "skills"
     ],
@@ -86,16 +87,26 @@
       "better-auth/skills": ["better-auth-security-best-practices"],
       "cloudflare/security-audit-skill": ["security-audit"],
       "composiohq/composio": ["composio"],
+      "cursor/plugins/pstack/skills/unslop": [{ "unslop": "unslop-writing" }],
       "dietrichgebert/ponytail": ["ponytail"],
       "effect-ts/skills": ["effect-ts"],
+      "gandli/instabox-skill": [
+        "instabox",
+        "instabox-basic-setup",
+        "instabox-move-repo",
+        "instabox-snapshots"
+      ],
       "getsentry/skills": ["gha-security-review", "security-review"],
+      "heydamir/unslop": [{ "unslop": "unslop-interface" }],
       "infisical/ai-skills": ["infisical-api", "infisical-setup"],
       "mattpocock/skills": ["grill-me", "grilling"],
       "microsoft/playwright-cli": ["playwright-cli"],
+      "reylosql/database-deslop": ["database-deslop"],
       "ronykax/skills": ["draw-icons"],
       "shadcn-ui/ui": ["shadcn"],
       "trailofbits/skills": ["sharp-edges"],
-      "trycua/cua": ["cua-driver"]
+      "trycua/cua": ["cua-driver"],
+      "vercel-labs/skills": ["find-skills"]
     }
   },
   "files": {

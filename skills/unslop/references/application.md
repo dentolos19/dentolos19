@@ -78,7 +78,3 @@ Ask these about every screen before finishing, and simplify again if an answer i
 ## Report
 
 List what was removed, simplified, and merged by page, how it was verified, and what is left for the user to decide. Do not claim a screen was checked without looking at it rendered.
-
-## Credits
-
-Adapted from a [prompt by Sujay (@Sujay__Raj)](https://x.com/Sujay__Raj/status/2136447337807429837) on 2026-12-25. It is shortened and reworded, and leaves out what the Interface guide already covers or handles differently.

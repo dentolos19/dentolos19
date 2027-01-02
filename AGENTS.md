@@ -28,7 +28,6 @@ Use Denizen's MCP server as the memory that all of my agents share: search it wi
 - Store temporary scripts and artifacts in `.tmp/` relative to the working directory.
 - Work on the current branch; do not create branches or worktrees unless explicitly asked.
 - Prefer to show visualizations for explanation and reports with HTML.
-- Use `osascript` on macOS or `pkexec` on Linux when administrator authorization is needed.
 
 ## Notes
 
@@ -36,7 +35,6 @@ Use Denizen's MCP server as the memory that all of my agents share: search it wi
 - When running separate worktrees concurrently, use separate local ports per service and worktrees. Starting at 3000, +1 per service, and +100 per worktree.
 - When running multiple subagents, isolate concurrent edits in worktrees, rebase them back onto the current branch and do not merge, and clean up afterwards.
 - In T3 Code, be aware of the other running threads in the same project. There might be some conflicts in work done or files changed.
-- For my skills, there are external skills being referenced and credited. They might get updated at some point, so let the user know about it when it comes.
 
 ## APIs
 
